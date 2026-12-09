@@ -99,12 +99,17 @@ support: both Copilot and Junie document the open format and shared
 [Copilot customization reference](https://docs.github.com/en/copilot/reference/customization-cheat-sheet),
 [Junie agent skills](https://junie.jetbrains.com/docs/agent-skills.html)
 
-No skill wrapper is introduced. The shared guides already make these procedures
-available across harnesses; the repository also has
-[Rails provider generators](../../lib/generators/provider/). A wrapper would add
-another discovery and maintenance layer without a demonstrated invocation,
+No skill wrapper is introduced for those coding workflows. The shared guides
+already make these procedures available across harnesses; the repository also
+has [Rails provider generators](../../lib/generators/provider/). A wrapper would
+add another discovery and maintenance layer without a demonstrated invocation,
 template-packaging or execution benefit. The wealth guides describe product
 integration and operation, not a repository coding skill.
+
+The one tracked skill,
+[`.agents/skills/mainland-used-prices/SKILL.md`](../../.agents/skills/mainland-used-prices/SKILL.md),
+is the operating protocol an external assistant follows when pricing a mainland
+China CNY Other Asset or wishlist item. It is not a wrapper around a coding guide.
 
 ## Legacy helpers and local context
 

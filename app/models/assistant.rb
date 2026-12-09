@@ -36,7 +36,11 @@ module Assistant
     Function::RecordBillPayment,
     # Writes proposals that change nothing until a person approves them, and
     # nothing in the app lists or approves them yet. Preview until it does.
-    Function::SuggestSecurityClassification
+    Function::SuggestSecurityClassification,
+    # External used-price assistants. The held-item write stays on
+    # RecordValuation. Wishlist rows are not accounts and never become valuations.
+    Function::GetWishlistItems,
+    Function::RecordWishlistQuote
   ].freeze
 
   # Guests may view family configuration (tags, categories, rules) but not
@@ -54,7 +58,8 @@ module Assistant
     Function::UpdateRule,
     Function::ApplyRule,
     Function::PreviewRule,
-    Function::SuggestSecurityClassification
+    Function::SuggestSecurityClassification,
+    Function::RecordWishlistQuote
   ].freeze
 
   # These declare an AI feature but must stay visible so callers get the

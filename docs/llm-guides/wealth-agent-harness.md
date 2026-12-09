@@ -162,6 +162,22 @@ Rejected: a blank citation, `(grade: D)`, `Estimated:` with a capital E, and an
 `estimated:` value with no grade. The citation is stored on the entry's notes,
 so it travels with the value and shows in the UI.
 
+### Mainland China used prices
+
+A held Other Asset in CNY that is marked mainland China, and an observing
+wishlist item, are priced from second-hand listings rather than from this
+statement workflow. The operating rules live in
+[`.agents/skills/mainland-used-prices/SKILL.md`](../../.agents/skills/mainland-used-prices/SKILL.md).
+
+A usable listing price is `estimated` grade B and includes at least one listing
+in `samples`. Grade C means the evidence is not enough. It is not a buy
+recommendation, and the write is refused. `get_accounts` returns an `item`
+object for an Other Asset. Wishlist reads and quotes use `get_wishlist_items`
+and `record_wishlist_quote`. A quote does not change an account balance and
+does not create a valuation. When that held item already has automatic
+used-price updates on, the scheduled job owns the value unless the user asked
+for a one-time correction.
+
 ### What the agent does not get to do
 
 `link` and `reject` are **not** exposed. Attaching a statement to an account is

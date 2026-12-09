@@ -11,6 +11,12 @@ module Provider::UsedPriceConcept
   ].freeze
 
   Sample = Data.define(:platform, :title, :price, :observed_on, :url) do
+    def self.complete_list(rows)
+      return [] unless rows.is_a?(Array)
+
+      rows.filter_map { |row| from_hash(row) if row.is_a?(Hash) }.select(&:complete?)
+    end
+
     def self.from_hash(hash)
       hash = hash.to_h.symbolize_keys
       new(

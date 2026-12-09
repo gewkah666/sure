@@ -33,6 +33,12 @@ class Assistant::Function::GetAccounts < Assistant::Function
 
         Pass include_balance_series: true only when the user asks about balance
         history; the series is omitted by default to keep responses small.
+
+        An Other Asset also carries an `item` object: category, brand, model,
+        specs, condition, serial_number, details, mainland_china, and
+        auto_valuation_enabled. Use it to identify the thing. Do not put the
+        serial number into a public search or a citation, and do not treat the
+        object as a price.
       INSTRUCTIONS
     end
   end
@@ -84,6 +90,9 @@ class Assistant::Function::GetAccounts < Assistant::Function
         terms = account_terms(account, as_of_date)
         payload[:terms] = terms if terms.present?
 
+        item = other_asset_item(account.accountable)
+        payload[:item] = item if item
+
         if include_series
           series = historical_balances(account, period)
           payload[:historical_balances] = series if series
@@ -106,6 +115,22 @@ class Assistant::Function::GetAccounts < Assistant::Function
     # the rate was sitting in the database. Only the types that carry financial
     # terms are serialized; the rest (Depository, Property, ...) return nil and
     # the key is omitted.
+    def other_asset_item(accountable)
+      return unless accountable.is_a?(OtherAsset)
+
+      {
+        category: accountable.subtype,
+        brand: accountable.brand,
+        model: accountable.model,
+        specs: accountable.specs,
+        condition: accountable.condition,
+        serial_number: accountable.serial_number,
+        details: accountable.item_metadata || {},
+        mainland_china: accountable.mainland_china,
+        auto_valuation_enabled: accountable.auto_valuation_enabled
+      }
+    end
+
     def account_terms(account, as_of_date)
       case account.accountable
       when Loan then loan_terms(account.accountable, as_of_date)

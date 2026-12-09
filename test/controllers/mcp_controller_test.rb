@@ -576,6 +576,8 @@ class McpControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "tools/list omits rule write tools for a guest" do
+    family_guest.update!(preferences: (family_guest.preferences || {}).merge("preview_features_enabled" => true))
+
     with_guest_mcp_env do
       post "/mcp", params: jsonrpc_request("tools/list").to_json,
            headers: mcp_headers(@token)
@@ -584,6 +586,8 @@ class McpControllerTest < ActionDispatch::IntegrationTest
       tool_names = JSON.parse(response.body)["result"]["tools"].map { |t| t["name"] }
 
       assert_includes tool_names, "get_rules"
+      assert_includes tool_names, "get_wishlist_items"
+      assert_not_includes tool_names, "record_wishlist_quote"
       %w[create_rule update_rule apply_rule preview_rule].each do |name|
         assert_not_includes tool_names, name
       end
