@@ -7,3 +7,102 @@ zh-CN:
     new:
       balance_tracking_info: 其他资产通过'新增余额'功能手动估值追踪，而非交易记录。现金流不会影响账户余额。
       title: 请输入资产详情
+    form:
+      subtype_label: 品类
+      subtype_prompt: 选择品类
+      subtype_none: 未设置
+      brand: 品牌
+      brand_placeholder: Apple
+      model: 型号
+      model_placeholder: iPhone 15 Pro
+      specs: 规格
+      specs_placeholder: 256GB，原色钛金属
+      condition: 成色
+      condition_none: 未设置
+      serial_number: 序列号
+      serial_number_placeholder: 可选
+      metadata_heading: 品类扩展信息
+    kinds:
+      physical: 实体物品
+      virtual: 虚拟物品
+    conditions:
+      new: 全新
+      like_new: 几乎全新
+      excellent: 优秀
+      good: 良好
+      fair: 一般
+      poor: 较差
+    metadata:
+      storage: 容量
+      color: 颜色
+      material: 材质
+      metal_purity: 成色纯度
+      case_size_mm: 表径 (mm)
+      movement: 机芯
+      focal_length: 焦距
+      mount: 卡口
+      finish: 饰面
+      dimensions: 尺寸
+      edition: 版本
+      year: 年份
+      compatible_models: 适用车型
+      registrar: 注册商
+      expiry_date: 到期日
+      platform: 平台
+      game: 游戏
+      token_id: Token ID
+      license_type: 许可类型
+      seats: 席位数
+    subtypes:
+      digital_electronics:
+        short: 数码电子
+        long: 数码电子
+      jewelry:
+        short: 珠宝首饰
+        long: 珠宝首饰
+      watches:
+        short: 腕表
+        long: 腕表
+      cameras_lenses:
+        short: 相机镜头
+        long: 相机镜头
+      musical_instruments:
+        short: 乐器
+        long: 乐器
+      furniture_home:
+        short: 家具家居
+        long: 家具家居
+      collectibles:
+        short: 收藏品
+        long: 收藏品
+      vehicle_accessories:
+        short: 车辆周边
+        long: 车辆周边
+      other_physical:
+        short: 其他实体
+        long: 其他实体物品
+      domain_names:
+        short: 域名
+        long: 域名
+      game_assets:
+        short: 游戏资产
+        long: 游戏资产
+      digital_collectibles:
+        short: 数字收藏
+        long: 数字收藏
+      software_licenses:
+        short: 软件许可
+        long: 软件与许可
+      other_virtual:
+        short: 其他虚拟
+        long: 其他虚拟物品
+    tabs:
+      overview:
+        category: 品类
+        brand_model: 品牌与型号
+        specs: 规格
+        condition: 成色
+        serial_number: 序列号
+        current_value: 当前市值
+        unknown: 未知
+        edit_account_details: 编辑账户详情

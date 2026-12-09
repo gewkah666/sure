@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_005000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -1966,8 +1966,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_005000) do
   end
 
   create_table "other_assets", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "brand"
+    t.string "condition"
     t.datetime "created_at", null: false
+    t.jsonb "item_metadata", default: {}, null: false
     t.jsonb "locked_attributes", default: {}
+    t.string "model"
+    t.string "serial_number"
+    t.string "specs"
     t.string "subtype"
     t.datetime "updated_at", null: false
   end

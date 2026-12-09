@@ -7,3 +7,102 @@ en:
     new:
       title: Enter asset details
       balance_tracking_info: "Other Assets are tracked via manual valuations using 'New Balance', not transactions. Cashflow will not affect the account balance."
+    form:
+      subtype_label: Category
+      subtype_prompt: Select a category
+      subtype_none: None
+      brand: Brand
+      brand_placeholder: Apple
+      model: Model
+      model_placeholder: iPhone 15 Pro
+      specs: Specs
+      specs_placeholder: 256GB, natural titanium
+      condition: Condition
+      condition_none: Not set
+      serial_number: Serial number
+      serial_number_placeholder: Optional
+      metadata_heading: Category details
+    kinds:
+      physical: Physical items
+      virtual: Virtual items
+    conditions:
+      new: New
+      like_new: Like new
+      excellent: Excellent
+      good: Good
+      fair: Fair
+      poor: Poor
+    metadata:
+      storage: Storage
+      color: Color
+      material: Material
+      metal_purity: Metal purity
+      case_size_mm: Case size (mm)
+      movement: Movement
+      focal_length: Focal length
+      mount: Mount
+      finish: Finish
+      dimensions: Dimensions
+      edition: Edition
+      year: Year
+      compatible_models: Compatible models
+      registrar: Registrar
+      expiry_date: Expiry date
+      platform: Platform
+      game: Game
+      token_id: Token ID
+      license_type: License type
+      seats: Seats
+    subtypes:
+      digital_electronics:
+        short: Electronics
+        long: Digital Electronics
+      jewelry:
+        short: Jewelry
+        long: Jewelry
+      watches:
+        short: Watches
+        long: Watches
+      cameras_lenses:
+        short: Cameras
+        long: Cameras & Lenses
+      musical_instruments:
+        short: Instruments
+        long: Musical Instruments
+      furniture_home:
+        short: Furniture
+        long: Furniture & Home
+      collectibles:
+        short: Collectibles
+        long: Collectibles
+      vehicle_accessories:
+        short: Vehicle Gear
+        long: Vehicle Accessories
+      other_physical:
+        short: Other Physical
+        long: Other Physical Item
+      domain_names:
+        short: Domains
+        long: Domain Names
+      game_assets:
+        short: Game Assets
+        long: Game Assets
+      digital_collectibles:
+        short: Digital Collectibles
+        long: Digital Collectibles
+      software_licenses:
+        short: Software
+        long: Software & Licenses
+      other_virtual:
+        short: Other Virtual
+        long: Other Virtual Item
+    tabs:
+      overview:
+        category: Category
+        brand_model: Brand & Model
+        specs: Specs
+        condition: Condition
+        serial_number: Serial number
+        current_value: Current value
+        unknown: Unknown
+        edit_account_details: Edit account details

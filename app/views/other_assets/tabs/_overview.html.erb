@@ -1,0 +1,49 @@
+<%# locals: (account:) %>
+<% asset = account.other_asset %>
+
+<div class="grid grid-cols-3 gap-2">
+  <%= summary_card title: t(".category") do %>
+    <%= account.short_subtype_label %>
+  <% end %>
+
+  <%= summary_card title: t(".brand_model") do %>
+    <%= [asset.brand, asset.model].compact_blank.join(" ").presence || t(".unknown") %>
+  <% end %>
+
+  <%= summary_card title: t(".specs") do %>
+    <%= asset.specs.presence || t(".unknown") %>
+  <% end %>
+
+  <%= summary_card title: t(".condition") do %>
+    <%= asset.condition.present? ? OtherAsset.condition_label_for(asset.condition) : t(".unknown") %>
+  <% end %>
+
+  <%= summary_card title: t(".serial_number") do %>
+    <%= asset.serial_number.presence || t(".unknown") %>
+  <% end %>
+
+  <%= summary_card title: t(".current_value") do %>
+    <%= format_money account.balance_money %>
+  <% end %>
+</div>
+
+<% if asset.metadata_keys.any? && asset.item_metadata.present? %>
+  <div class="grid grid-cols-3 gap-2 mt-2">
+    <% asset.metadata_keys.each do |key| %>
+      <% value = asset.item_metadata[key] %>
+      <% next if value.blank? %>
+      <%= summary_card title: OtherAsset.metadata_label_for(key) do %>
+        <%= value %>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>
+
+<div class="flex justify-center py-8">
+  <%= render DS::Link.new(
+    text: t(".edit_account_details"),
+    variant: "ghost",
+    href: edit_other_asset_path(account),
+    frame: :modal
+  ) %>
+</div>
