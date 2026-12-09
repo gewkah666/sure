@@ -1,5 +1,6 @@
 class Investment < ApplicationRecord
   include Accountable
+  include PortfolioPurchasePrice
 
   # Tax treatment categories:
   # - taxable: Gains taxed when realized

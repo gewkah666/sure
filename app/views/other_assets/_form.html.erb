@@ -7,6 +7,25 @@
        data-controller="other-asset-category"
        data-other-asset-category-selected-value="<%= account.accountable.subtype %>">
     <%= form.fields_for :accountable do |asset_form| %>
+      <% unless account.linked? %>
+        <div class="flex items-center gap-2">
+          <%= asset_form.money_field :initial_balance,
+                                    label: t("other_assets.form.purchase_price"),
+                                    currency_value_override: account.currency,
+                                    currency_source: "select[name='account[currency]']",
+                                    value: asset_form.object.initial_balance || (asset_form.object.purchase_price.amount if account.persisted? && asset_form.object.purchase_price),
+                                    hide_currency: true %>
+          <% if account.persisted? %>
+            <%= asset_form.hidden_field :initial_balance_shown,
+                                        value: asset_form.object.initial_balance_shown || asset_form.object.purchase_price&.amount %>
+            <%= asset_form.date_field :purchase_date,
+                                      label: t("other_assets.form.purchase_date"),
+                                      value: asset_form.object.purchase_date || (account.opening_anchor_date if asset_form.object.purchase_price) %>
+          <% end %>
+        </div>
+        <p class="text-xs text-secondary"><%= t("other_assets.form.purchase_price_hint") %></p>
+      <% end %>
+
       <%= asset_form.select :subtype,
                             grouped_options_for_select(OtherAsset.subtypes_grouped_for_select, account.accountable.subtype),
                             { label: t("other_assets.form.subtype_label"), prompt: t("other_assets.form.subtype_prompt"), include_blank: t("other_assets.form.subtype_none") },

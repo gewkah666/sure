@@ -1,0 +1,9 @@
+<%# locals: (account:) %>
+<% if (price = account.listed_purchase_price) %>
+  <p class="text-xs text-secondary truncate privacy-sensitive">
+    <%= t("accounts.purchase.price_short") %>
+    <%= format_money(price) %>
+    <% trend = Trend.new(current: account.balance_money, previous: price) %>
+    <span style="color: <%= trend.color %>"><%= format_money(trend.value) %></span>
+  </p>
+<% end %>

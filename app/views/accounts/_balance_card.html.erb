@@ -11,5 +11,8 @@
       <p class="<%= class_names("text-xs text-secondary", "truncate" => truncate) %>"><%= account.short_subtype_label %></p>
     </div>
   </div>
-  <p class="font-medium text-primary whitespace-nowrap privacy-sensitive"><%= format_money(account.balance_money) %></p>
+  <div class="text-right">
+    <p class="font-medium text-primary whitespace-nowrap privacy-sensitive"><%= format_money(account.balance_money) %></p>
+    <%= render "accounts/purchase_line", account: account %>
+  </div>
 <% end %>

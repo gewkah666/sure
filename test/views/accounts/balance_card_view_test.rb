@@ -19,7 +19,7 @@ class AccountsBalanceCardViewTest < ActionView::TestCase
           assert_select "p[class=?]", "text-xs text-secondary", text: @account.short_subtype_label
         end
       end
-      assert_select "> p[class=?]", "font-medium text-primary whitespace-nowrap privacy-sensitive", text: "$10,000.00"
+      assert_select "> div.text-right > p[class=?]", "font-medium text-primary whitespace-nowrap privacy-sensitive", text: "$10,000.00"
     end
   end
 
@@ -30,7 +30,7 @@ class AccountsBalanceCardViewTest < ActionView::TestCase
       assert_select "> div.min-w-0 > div.min-w-0" do
         assert_select "p.truncate", count: 2
       end
-      assert_select "> p.whitespace-nowrap", text: "$10,000.00"
+      assert_select "> div.text-right > p.whitespace-nowrap", text: "$10,000.00"
     end
   end
 end

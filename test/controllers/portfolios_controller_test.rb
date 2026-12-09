@@ -1117,8 +1117,10 @@ class PortfoliosControllerTest < ActionDispatch::IntegrationTest
     # and accounts sections, 10 accounts and 60 holdings, none of them per
     # holding; 68 with the KPI row and the value chart, which read the
     # family-wide figures and series once each; 75 with the performance and
-    # index chart sections, which share one Portfolio::Performance. The ceiling is that figure plus a little headroom, not a
-    # guess; the assertion below is the one that matters.
+    # index chart sections, which share one Portfolio::Performance. The
+    # account cards also share one family-wide purchase-price lookup (83).
+    # The ceiling is that figure plus a little headroom, not a guess; the
+    # assertion below is the one that matters.
     assert_operator baseline.size, :<=, PORTFOLIO_QUERY_CEILING, "GET /portfolio issued #{baseline.size} queries"
 
     build_portfolio(accounts: 10, securities: 2, existing_accounts: @family.accounts.where("name LIKE 'Bulk %'").to_a)
@@ -1128,7 +1130,7 @@ class PortfoliosControllerTest < ActionDispatch::IntegrationTest
     assert_equal baseline.size, grown.size, "adding 20 holdings changed the query count:\n#{(grown - baseline).join("\n")}"
   end
 
-  PORTFOLIO_QUERY_CEILING = 78
+  PORTFOLIO_QUERY_CEILING = 86
 
   private
     def enable_preview(user)

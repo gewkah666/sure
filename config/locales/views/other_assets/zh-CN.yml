@@ -8,6 +8,9 @@ zh-CN:
       balance_tracking_info: 其他资产通过'新增余额'功能手动估值追踪，而非交易记录。现金流不会影响账户余额。
       title: 请输入资产详情
     form:
+      purchase_price: 买入价
+      purchase_date: 买入日
+      purchase_price_hint: 可留空。留空时不显示盈亏，也不会用当前市值填上。之后更新市值不会改已填写的买入价。
       subtype_label: 品类
       subtype_prompt: 选择品类
       subtype_none: 未设置

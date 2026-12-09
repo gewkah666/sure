@@ -1,0 +1,12 @@
+<%# locals: (account:) %>
+
+<%= render "accounts/purchase_summary", account: account %>
+
+<div class="flex justify-center py-8">
+  <%= render DS::Link.new(
+    text: t("accounts.purchase.edit_account_details"),
+    variant: "ghost",
+    href: edit_investment_path(account),
+    frame: :modal
+  ) %>
+</div>

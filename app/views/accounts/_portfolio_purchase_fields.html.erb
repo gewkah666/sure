@@ -1,0 +1,14 @@
+<%# locals: (form:, account:) %>
+<% if account.persisted? && account.trades.exists? %>
+  <p class="text-xs text-secondary"><%= t("accounts.purchase.from_trades") %></p>
+<% else %>
+  <div class="flex items-center gap-2">
+    <%= form.money_field :account_purchase_price,
+                          label: t("accounts.purchase.price"),
+                          default_currency: account.currency.presence || Current.family.currency %>
+    <%= form.date_field :account_purchased_on,
+                         label: t("accounts.purchase.date"),
+                         value: form.object.account_purchased_on %>
+  </div>
+  <p class="text-xs text-secondary"><%= t("accounts.purchase.account_hint") %></p>
+<% end %>

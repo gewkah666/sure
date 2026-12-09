@@ -1,5 +1,6 @@
 class Crypto < ApplicationRecord
   include Accountable
+  include PortfolioPurchasePrice
 
   # Subtypes differentiate how crypto is held:
   # - wallet: Self-custody or provider-synced wallets (CoinStats, etc.)

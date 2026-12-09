@@ -1,0 +1,25 @@
+<%# locals: (account:) %>
+
+<div class="grid grid-cols-3 gap-2">
+  <% if (price = account.display_purchase_price) %>
+    <%= summary_card title: t("accounts.purchase.price") do %>
+      <%= format_money price %>
+    <% end %>
+  <% end %>
+
+  <%= summary_card title: t("accounts.purchase.current_value") do %>
+    <%= format_money account.balance_money %>
+  <% end %>
+
+  <% if (trend = account.display_purchase_trend) %>
+    <%= summary_card title: t("accounts.purchase.difference") do %>
+      <p class="text-xl font-medium" style="color: <%= trend.color %>"><%= format_money trend.value %></p>
+    <% end %>
+  <% end %>
+
+  <% if (purchased_on = account.display_purchase_date) %>
+    <%= summary_card title: t("accounts.purchase.date") do %>
+      <%= l(purchased_on) %>
+    <% end %>
+  <% end %>
+</div>

@@ -1,7 +1,7 @@
 class InvestmentsController < ApplicationController
   include AccountableResource
 
-  permitted_accountable_attributes :id, :subtype
+  permitted_accountable_attributes :id, :subtype, :account_purchase_price, :account_purchased_on
 
   def update
     super

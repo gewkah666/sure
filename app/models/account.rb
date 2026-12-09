@@ -895,6 +895,41 @@ class Account < ApplicationRecord
     first_valuation&.amount_money || balance_money
   end
 
+  # Purchase price for list and detail rows. Blank means no gain or loss:
+  # the current balance is not copied in to stand for a price the user
+  # never entered. Net worth keeps using #balance.
+  def display_purchase_price
+    return nil unless accountable.respond_to?(:purchase_price)
+    return nil if (property? || vehicle?) && !has_opening_anchor?
+
+    accountable.purchase_price
+  end
+
+  def display_purchase_trend
+    return nil unless display_purchase_price && accountable.respond_to?(:trend)
+
+    accountable.trend
+  end
+
+  # List rows share one cost lookup for every investment and crypto account.
+  # A per-account trade replay here shows up on the sidebar of unrelated pages.
+  def listed_purchase_price
+    return nil unless accountable.respond_to?(:purchase_price)
+    return PortfolioPurchasePrice::Totals.for(family).price_for(self) if (investment? || crypto?) && family
+
+    display_purchase_price
+  end
+
+  def display_purchase_date
+    return nil unless display_purchase_price
+
+    if property? || vehicle? || other_asset?
+      opening_anchor_date if has_opening_anchor?
+    elsif accountable.respond_to?(:purchase_date)
+      accountable.purchase_date
+    end
+  end
+
   # Get short version of the subtype label
   def short_subtype_label
     accountable_class.short_subtype_label_for(subtype) || accountable_class.display_name

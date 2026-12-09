@@ -11,5 +11,6 @@
                           { label: t("cryptos.form.tax_treatment_label"), include_blank: false },
                           {} %>
     <p class="text-xs text-secondary mt-1"><%= t("cryptos.form.tax_treatment_hint") %></p>
+    <%= render "accounts/portfolio_purchase_fields", form: crypto_form, account: account %>
   <% end %>
 <% end %>

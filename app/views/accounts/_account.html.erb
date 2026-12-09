@@ -58,9 +58,12 @@
       <% elsif account.syncing? %>
         <div class="w-16 h-6 bg-loader rounded-full animate-pulse"></div>
       <% else %>
-        <p class="text-sm font-medium privacy-sensitive <%= account.active? ? "text-primary" : "text-subdued" %>">
-          <%= format_money account.balance_money %>
-        </p>
+        <div class="text-right">
+          <p class="text-sm font-medium privacy-sensitive <%= account.active? ? "text-primary" : "text-subdued" %>">
+            <%= format_money account.balance_money %>
+          </p>
+          <%= render "accounts/purchase_line", account: account %>
+        </div>
       <% end %>
 
       <% if account.draft? %>
