@@ -166,6 +166,36 @@ class Assistant::Function::GetAccountsTest < ActiveSupport::TestCase
     assert_equal 5000.0, terms[:available_credit].to_f
   end
 
+  test "returns item identity for an Other Asset and omits it for other types" do
+    asset = accounts(:other_asset).accountable
+    asset.update!(
+      subtype: "watches",
+      brand: "Seiko",
+      model: "SARB033",
+      specs: "37mm",
+      condition: "good",
+      serial_number: "SN1",
+      item_metadata: { "movement" => "automatic" },
+      mainland_china: true,
+      auto_valuation_enabled: false
+    )
+
+    result = @fn.call
+    item = result[:accounts].find { |account| account[:id] == accounts(:other_asset).id }[:item]
+    depository = result[:accounts].find { |account| account[:type] == "Depository" }
+
+    assert_equal "watches", item[:category]
+    assert_equal "Seiko", item[:brand]
+    assert_equal "SARB033", item[:model]
+    assert_equal "37mm", item[:specs]
+    assert_equal "good", item[:condition]
+    assert_equal "SN1", item[:serial_number]
+    assert_equal "automatic", item[:details]["movement"]
+    assert item[:mainland_china]
+    assert_not item[:auto_valuation_enabled]
+    assert_not depository.key?(:item)
+  end
+
   test "omits terms entirely for an account type that carries none" do
     depository = @family.accounts.visible.find_by(accountable_type: "Depository")
 

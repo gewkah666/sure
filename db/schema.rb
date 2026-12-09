@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -3301,6 +3301,41 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_140000) do
     t.index ["status"], name: "index_wise_items_on_status"
   end
 
+  create_table "wishlist_items", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "brand"
+    t.string "condition"
+    t.datetime "created_at", null: false
+    t.uuid "family_id", null: false
+    t.jsonb "item_metadata", default: {}, null: false
+    t.string "model"
+    t.string "serial_number"
+    t.string "specs"
+    t.string "status", default: "observing", null: false
+    t.string "subtype"
+    t.datetime "updated_at", null: false
+    t.uuid "user_id"
+    t.index ["family_id", "status"], name: "index_wishlist_items_on_family_id_and_status"
+    t.index ["family_id"], name: "index_wishlist_items_on_family_id"
+    t.index ["user_id"], name: "index_wishlist_items_on_user_id"
+    t.check_constraint "status IN ('observing', 'paused', 'purchased', 'abandoned')", name: "wishlist_items_status_check"
+  end
+
+  create_table "wishlist_quotes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "confidence"
+    t.datetime "created_at", null: false
+    t.date "observed_on", null: false
+    t.decimal "price", precision: 19, scale: 4, null: false
+    t.decimal "price_high", precision: 19, scale: 4
+    t.decimal "price_low", precision: 19, scale: 4
+    t.jsonb "samples", default: [], null: false
+    t.text "source", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "wishlist_item_id", null: false
+    t.index ["wishlist_item_id", "observed_on"], name: "index_wishlist_quotes_on_wishlist_item_id_and_observed_on"
+    t.index ["wishlist_item_id"], name: "index_wishlist_quotes_on_wishlist_item_id"
+    t.check_constraint "price > 0", name: "wishlist_quotes_price_positive"
+  end
+
   add_foreign_key "account_providers", "accounts", on_delete: :cascade
   add_foreign_key "account_shares", "accounts"
   add_foreign_key "account_shares", "users"
@@ -3525,4 +3560,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_140000) do
   add_foreign_key "weekly_cleanup_runs", "users", on_delete: :cascade
   add_foreign_key "wise_accounts", "wise_items", on_delete: :cascade
   add_foreign_key "wise_items", "families"
+  add_foreign_key "wishlist_items", "families"
+  add_foreign_key "wishlist_items", "users", on_delete: :nullify
+  add_foreign_key "wishlist_quotes", "wishlist_items", on_delete: :cascade
 end

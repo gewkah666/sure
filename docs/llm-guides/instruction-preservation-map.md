@@ -43,9 +43,12 @@ instructions outside this repository are outside the consolidation.
 | `app/models/assistant/**`, provider LLM prompt implementations, settings for AI prompts, `app/models/eval/**`, `db/eval_data/*.yml`, `test/models/eval/**`, `lib/tasks/evals.rake`, `.github/workflows/llm-evals.yml`, `docs/hosting/ai.md`, `docs/hosting/mcp.md` | Preserve | Runtime product behavior, evals and user-facing integration documentation; no prompt or application behavior changes. |
 | Comments in fixtures/migrations referring to `CLAUDE.md` | Preserve | Historical attribution, not active instruction entry points; unnecessary application/fixture churn is avoided. |
 
-No tracked `GEMINI.md`, nested `AGENTS.md`, `SKILL.md`, `.claude/`, `.codex/`,
-`.agents/skills/`, Windsurf, Cline, Aider, Roo or Continue instruction source exists at
-the audited base. Historical sources and deleted files are recorded below.
+The only tracked skill is
+[`.agents/skills/mainland-used-prices/SKILL.md`](../../.agents/skills/mainland-used-prices/SKILL.md),
+the operating protocol for an external assistant pricing mainland China CNY
+items. No tracked `GEMINI.md`, nested `AGENTS.md`, `.claude/`, `.codex/`,
+Windsurf, Cline, Aider, Roo or Continue instruction source exists at the audited
+base. Historical sources and deleted files are recorded below.
 
 The ignored instruction/configuration categories in [`.gitignore`](../../.gitignore)
 are legacy editor rules (`.cursorrules`, `.windsurfrules`, `*.roo*`); generated

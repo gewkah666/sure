@@ -141,7 +141,7 @@ At the time of writing, `tools/list` includes:
 |------|-------------|
 | `get_transactions` | Search transactions with filters (exact names or ids), sorting by date or absolute amount, and pagination |
 | `get_recurring_transactions` | Detected and manual recurring transactions (subscriptions, bills, salaries) with expected dates and per-currency totals |
-| `get_accounts` | Accounts with ids and current balances; pass `include_balance_series: true` for a period-bounded history series |
+| `get_accounts` | Accounts with ids and current balances. An Other Asset also includes an `item` object (category, brand, model, specs, condition, serial number, mainland China, automatic valuation). Pass `include_balance_series: true` for a period-bounded history series |
 | `get_holdings` | Query investment holdings |
 | `get_balance_sheet` | Net worth, assets and liabilities with a configurable history period and interval |
 | `get_income_statement` | Income and expenses for a period, with optional monthly series, prior-period comparison and account filtering |
@@ -186,7 +186,9 @@ permissions enforced in the web UI.
 | `list_account_statements` | List vault documents with their SHA-256, period, linked account and review status |
 | `get_account_statement` | One statement's details and its reconciliation checks against the ledger — present only once someone has entered the statement's opening/closing balances in the web UI, since nothing extracts them from the document. Does not return the file: stored documents are served only to a signed-in browser session |
 | `get_statement_coverage` | Month-by-month statement coverage for an account: `covered`, `missing`, `mismatched`, `ambiguous`, `duplicate`, `not_expected`, each with a reconciliation status |
-| `record_valuation` | Record an account's value on a date, with a required source citation |
+| `record_valuation` | Record an account's value on a date, with a required source citation. A mainland China CNY Other Asset used price also requires listing `samples`, is cited as estimated grade B, and is refused without a listing or while that item's scheduled job owns the value |
+| `get_wishlist_items` | Observing wishlist items for mainland China, in CNY. These are not accounts and are not part of net worth |
+| `record_wishlist_quote` | Store a listing-backed CNY quote on an observing wishlist item. Does not call `set_current_balance` and does not create a valuation. Refuses a quote with no complete listing |
 | `get_valuations` | List recorded valuations newest first, including the citation stored in each entry's notes; the read pair for `record_valuation` |
 | `get_insights` | Read the proactive insights feed (spending anomalies, cash-flow warnings, subscription audits and more) without marking anything read |
 | `get_bills` | List bills, subscriptions and other recurring obligations with each one's current payment state |
@@ -197,6 +199,8 @@ permissions enforced in the web UI.
 | `update_bill` | Update one bill's configuration; amount changes apply from today forward |
 | `record_bill_payment` | Record a partial payment against a bill's open occurrence, or settle it in full |
 | `suggest_security_classification` | Propose an asset class, sub-class, sector and region for held securities. Records a proposal for a person to approve and changes no security; securities classified by hand or locked are skipped. The app cannot list or approve proposals yet |
+
+A guest with preview features on can read observing wishlist items. Storing a quote is limited to an admin or member. The quote is not an account balance and does not create a valuation.
 
 Because tool calls never pass through the Bills pages' controllers, the bills
 tools re-check the family's recurring-transactions feature gate (Settings →

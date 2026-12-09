@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Assistant::Function::RecordValuation < Assistant::Function
+  include Assistant::Function::UsedPriceRules
+
   class << self
     def name
       "record_valuation"
@@ -48,6 +50,18 @@ class Assistant::Function::RecordValuation < Assistant::Function
           source: "Appraisal report 2026-03-12 by {firm} (grade: A)"
         })
         ```
+
+        Mainland China used prices are a separate path. Use them only for an
+        Other Asset whose currency is CNY and whose item is in mainland China,
+        and only with at least one checkable second-hand listing in `samples`.
+        Cite that price as estimated grade B. Grade C means the listings are
+        not enough: do not describe it as a buy recommendation, and this tool
+        will not store it. Do not pass `samples` for any other account; that
+        call is rejected and the balance is left unchanged. Do not derive a
+        price by depreciation. If the item's `auto_valuation_enabled` is true,
+        the scheduled job owns the value unless the user explicitly asked for
+        a one-time correction (`correction: true`). This path does not change
+        the recorded purchase price.
       INSTRUCTIONS
     end
   end
@@ -74,7 +88,38 @@ class Assistant::Function::RecordValuation < Assistant::Function
         },
         source: {
           type: "string",
-          description: "Required citation naming the document this value came from, in the grammar: [\"estimated: \"] citation [\" (grade: A|B|C)\"]."
+          description: "Required citation naming the document this value came from, in the grammar: [\"estimated: \"] citation [\" (grade: A|B|C)\"]. A mainland used price must be estimated grade B and name the listing."
+        },
+        samples: {
+          type: "array",
+          description: "Required for a mainland China CNY Other Asset used price. Each listing needs platform, title, price, observed_on (YYYY-MM-DD), and an http or https url. Omit this for a document-backed valuation. Passing it for any other account is rejected.",
+          items: {
+            type: "object",
+            properties: {
+              platform: { type: "string", description: "Marketplace the listing was observed on." },
+              title: { type: "string", description: "Listing title for the same model, not an accessory or a bundle." },
+              price: { type: "number", description: "Listing price in CNY." },
+              observed_on: { type: "string", description: "YYYY-MM-DD the listing was observed. Not a future date." },
+              url: { type: "string", description: "http or https URL of the listing." }
+            }
+          }
+        },
+        correction: {
+          type: "boolean",
+          description: "True only when the user explicitly asked to correct a mainland CNY Other Asset that already has automatic used-price updates on."
+        },
+        confidence: {
+          type: "string",
+          enum: %w[low medium high],
+          description: "Optional confidence for a sample-derived used price."
+        },
+        price_low: {
+          type: "number",
+          description: "Optional low end of the CNY range around a sample-derived used price."
+        },
+        price_high: {
+          type: "number",
+          description: "Optional high end of the CNY range around a sample-derived used price."
         }
       }
     )
@@ -101,40 +146,17 @@ class Assistant::Function::RecordValuation < Assistant::Function
     account = family.accounts.writable_by(user).find_by(id: account_id)
     return error("account_not_found", "No account found with that ID that this user can write to.") unless account
 
-    entry = nil
-    replaced_existing = false
-    failure_message = nil
-
-    ActiveRecord::Base.transaction do
-      account.lock!
-      replaced_existing = account.entries.valuations.exists?(date: date)
-
-      result = account.create_reconciliation(balance: amount, date: date)
-
-      unless result.success?
-        failure_message = result.error_message
-        raise ActiveRecord::Rollback
-      end
-
-      entry = account.entries.valuations.find_by!(date: date)
-      entry.update!(notes: merged_notes(entry.notes, citation))
+    if samples_supplied?(params) && !mainland_cny_other_asset?(account)
+      return error(
+        "used_price_account_only",
+        "Used-price samples can only update a mainland China CNY Other Asset. No other account balance was changed."
+      )
     end
 
-    unless entry
-      return error("valuation_failed", failure_message.presence || "The valuation could not be recorded.")
-    end
+    return record_mainland_used_price(account, citation, date, amount, params) if mainland_cny_other_asset?(account)
 
-    {
-      success: true,
-      entry_id: entry.id,
-      account: { id: account.id, name: account.name, currency: account.currency },
-      date: date.iso8601,
-      amount: entry.amount.to_s,
-      amount_formatted: entry.amount_money.format,
-      replaced_existing: replaced_existing,
-      provenance: citation.to_h,
-      message: "Recorded #{entry.amount_money.format} for #{account.name} on #{date.iso8601}, cited as: #{citation}."
-    }
+    entry, replaced_existing, failure_message = write_cited_valuation(account, amount, date, citation)
+    valuation_result(account, entry, date, replaced_existing, failure_message, citation)
   rescue Provenance::Citation::InvalidError => e
     error(
       "invalid_source_citation",
@@ -145,6 +167,93 @@ class Assistant::Function::RecordValuation < Assistant::Function
   end
 
   private
+    def samples_supplied?(params)
+      params.key?("samples") && !params["samples"].nil?
+    end
+
+    def mainland_cny_other_asset?(account)
+      asset = account.accountable
+      asset.is_a?(OtherAsset) && account.currency == "CNY" && asset.mainland_china?
+    end
+
+    def record_mainland_used_price(account, citation, date, amount, params)
+      unless amount.positive?
+        return error("invalid_amount", "A used price must be a positive number in CNY. Nothing was written.")
+      end
+
+      asset = account.accountable
+      if asset.auto_valuation_enabled? && params["correction"] != true
+        return error(
+          "internal_valuation_owns_item",
+          "This item's scheduled used-price job owns the value. Write back from outside only when automatic " \
+          "valuation is off, or pass correction: true when the user explicitly asked for a one-time correction. " \
+          "The balance was not changed."
+        )
+      end
+
+      citation_error = used_price_citation_error(citation)
+      return citation_error if citation_error
+
+      samples, sample_error = complete_used_price_samples(params["samples"])
+      return sample_error if sample_error
+
+      entry, replaced_existing, failure_message = write_cited_valuation(account, amount, date, citation) do
+        attributes = {
+          valuation_samples: samples.map(&:as_stored),
+          valuation_confidence: used_price_confidence(params["confidence"]),
+          valuation_price_low: used_price_amount(params["price_low"]),
+          valuation_price_high: used_price_amount(params["price_high"]),
+          valuation_last_error: nil
+        }
+        # A one-time correction should stand until the next interval. Stamping
+        # the last success date is what the scheduled job waits on.
+        attributes[:valuation_last_synced_on] = Date.current if asset.auto_valuation_enabled?
+        asset.update!(attributes)
+      end
+      valuation_result(account, entry, date, replaced_existing, failure_message, citation)
+    end
+
+    def write_cited_valuation(account, amount, date, citation)
+      entry = nil
+      replaced_existing = false
+      failure_message = nil
+
+      ActiveRecord::Base.transaction do
+        account.lock!
+        replaced_existing = account.entries.valuations.exists?(date: date)
+        result = account.create_reconciliation(balance: amount, date: date)
+
+        unless result.success?
+          failure_message = result.error_message
+          raise ActiveRecord::Rollback
+        end
+
+        entry = account.entries.valuations.find_by!(date: date)
+        entry.update!(notes: merged_notes(entry.notes, citation))
+        yield entry if block_given?
+      end
+
+      [ entry, replaced_existing, failure_message ]
+    end
+
+    def valuation_result(account, entry, date, replaced_existing, failure_message, citation)
+      unless entry
+        return error("valuation_failed", failure_message.presence || "The valuation could not be recorded.")
+      end
+
+      {
+        success: true,
+        entry_id: entry.id,
+        account: { id: account.id, name: account.name, currency: account.currency },
+        date: date.iso8601,
+        amount: entry.amount.to_s,
+        amount_formatted: entry.amount_money.format,
+        replaced_existing: replaced_existing,
+        provenance: citation.to_h,
+        message: "Recorded #{entry.amount_money.format} for #{account.name} on #{date.iso8601}, cited as: #{citation}."
+      }
+    end
+
     # Re-recording a date replaces the valuation, and the citation lives in the
     # entry's notes — where a human may also have written something. Nothing is
     # ever removed: the note is kept and the citation appended, because we cannot
