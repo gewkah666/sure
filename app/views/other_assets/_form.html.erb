@@ -1,3 +1,64 @@
 <%# locals: (account:, url:) %>
 
-<%= render "accounts/form", account: account, url: url %>
+<%= render "accounts/form", account: account, url: url do |form| %>
+  <%= render "shared/ruler", classes: "my-4" %>
+
+  <div class="space-y-2"
+       data-controller="other-asset-category"
+       data-other-asset-category-selected-value="<%= account.accountable.subtype %>">
+    <%= form.fields_for :accountable do |asset_form| %>
+      <%= asset_form.select :subtype,
+                            grouped_options_for_select(OtherAsset.subtypes_grouped_for_select, account.accountable.subtype),
+                            { label: t("other_assets.form.subtype_label"), prompt: t("other_assets.form.subtype_prompt"), include_blank: t("other_assets.form.subtype_none") },
+                            { data: { action: "change->other-asset-category#change" } } %>
+
+      <div class="flex items-center gap-2">
+        <%= asset_form.text_field :brand,
+                                  label: t("other_assets.form.brand"),
+                                  placeholder: t("other_assets.form.brand_placeholder") %>
+        <%= asset_form.text_field :model,
+                                  label: t("other_assets.form.model"),
+                                  placeholder: t("other_assets.form.model_placeholder") %>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <%= asset_form.text_field :specs,
+                                  label: t("other_assets.form.specs"),
+                                  placeholder: t("other_assets.form.specs_placeholder") %>
+        <%= asset_form.select :condition,
+                              OtherAsset.condition_options_for_select,
+                              { label: t("other_assets.form.condition"), include_blank: t("other_assets.form.condition_none") } %>
+      </div>
+
+      <%= asset_form.text_field :serial_number,
+                                label: t("other_assets.form.serial_number"),
+                                placeholder: t("other_assets.form.serial_number_placeholder") %>
+
+      <% OtherAsset::METADATA_KEYS.each do |category, keys| %>
+        <% next if keys.empty? %>
+        <% category_selected = account.accountable.subtype == category %>
+        <div class="space-y-2 <%= class_names("hidden" => !category_selected) %>"
+             data-other-asset-category-target="fields"
+             data-category="<%= category %>">
+          <p class="text-xs text-secondary"><%= t("other_assets.form.metadata_heading") %></p>
+          <div class="flex flex-wrap items-center gap-2">
+            <% keys.each do |key| %>
+              <% field_id = "account_accountable_attributes_item_metadata_#{category}_#{key}" %>
+              <div class="form-field">
+                <div class="form-field__body">
+                  <label class="form-field__label" for="<%= field_id %>"><%= OtherAsset.metadata_label_for(key) %></label>
+                  <%= tag.input type: "text",
+                                id: field_id,
+                                name: "account[accountable_attributes][item_metadata][#{key}]",
+                                value: account.accountable.item_metadata&.dig(key),
+                                class: "form-field__input",
+                                disabled: !category_selected %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>
