@@ -32,7 +32,7 @@ class Ai::RouterTest < ActiveSupport::TestCase
   test "family-level features need a family admin who turned AI on" do
     use_ai_routes
     family_features = Ai::Routes.features.select { Ai::Routes.fetch(_1)[:consent] == :family }
-    assert_equal %i[categorize shadow_categorize detect_merchants enhance_merchants], family_features
+    assert_equal %i[categorize shadow_categorize detect_merchants enhance_merchants quote_used_price], family_features
 
     @family.users.update_all(ai_enabled: false)
     users(:family_member).update!(ai_enabled: true)

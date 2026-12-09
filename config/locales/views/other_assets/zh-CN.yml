@@ -24,6 +24,11 @@ zh-CN:
       condition_none: 未设置
       serial_number: 序列号
       serial_number_placeholder: 可选
+      auto_valuation: 自动查询二手价
+      auto_valuation_hint: 仅限中国大陆、人民币。查到可核对的挂牌后才更新当前市值，不会改买入价。
+      mainland_china: 这件物品在中国大陆
+      auto_valuation_enabled: 按间隔查询二手价
+      valuation_interval: 查询间隔（天）
       metadata_heading: 品类扩展信息
     kinds:
       physical: 实体物品
@@ -109,3 +114,27 @@ zh-CN:
         current_value: 当前市值
         unknown: 未知
         edit_account_details: 编辑账户详情
+        used_price: 中国大陆二手价
+        used_price_updated: 最近一次成功查询于 %{date}
+        used_price_confidence: 置信度 %{confidence}
+        used_price_range: 区间 %{low} 至 %{high} 元
+        used_price_sample: "%{platform} · %{price} 元 · %{observed_on}"
+        refresh_used_price: 立即查询二手价
+        confidence:
+          low: 低
+          medium: 中
+          high: 高
+        errors:
+          insufficient_sample: 没有可核对的挂牌，当前市值未改。
+          model_mismatch: 挂牌与这件物品不符，当前市值未改。
+          not_configured: 尚未配置二手价查询。
+          currency_mismatch: 账户货币不是人民币，不能自动估价。
+          outside_mainland: 自动估价只用于中国大陆的物品。
+          balance_update_failed: 查到了价格，但没能写入当前市值。
+          no_family_consent: 需要家庭管理员开启 AI 后才能查询。
+          capability_missing: 当前模型不能返回结构化报价。
+          user_disabled: 请先开启 AI，再刷新这个价格。
+          request_failed: 查询失败，当前市值未改。
+    refresh_valuation:
+      queued: 已开始查询二手价。完成后会更新当前市值。
+      not_enabled: 请先为这件物品开启自动估价。

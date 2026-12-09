@@ -15,7 +15,10 @@ module Ai::Schema
   module_function
 
   def coerce(json, schema, aliases: {}, match: {}, required: [])
-    options = { aliases: stringify(aliases), match: match.transform_keys(&:to_s), required: required.map(&:to_s) }
+    options = {
+      aliases: stringify(aliases), match: match.transform_keys(&:to_s), required: required.map(&:to_s),
+      list: array_property(schema)
+    }
     json = wrap(json, schema, options[:aliases])
     raise Ai::Error::InvalidOutput, "expected a JSON object, got #{json.class.name.downcase}" unless json.is_a?(Hash)
 
@@ -61,7 +64,13 @@ module Ai::Schema
       return nil unless raw.is_a?(Array)
 
       items = raw.select { _1.is_a?(Hash) }.map { object(_1, spec[:items], options) }
-      return items.reject { |item| options[:required].any? { item[_1.to_sym].nil? } }
+      # `required` is the id of a row in the generation's list. A nested array
+      # (a quote's listings, for example) does not carry that id, so applying
+      # the filter there would drop every nested object.
+      if options[:list].nil? || key.to_s == options[:list]
+        items = items.reject { |item| options[:required].any? { item[_1.to_sym].nil? } }
+      end
+      return items
     end
     return (raw.is_a?(Hash) ? object(raw, spec, options) : nil) if types.include?("object")
 

@@ -288,6 +288,26 @@ class Ai::LegacyEnvConfigTest < ActiveSupport::TestCase
     assert_empty config.routes_for(:embed), "a differently spelled api.openai.com is still OpenAI"
   end
 
+  test "used price quotes use the OpenAI-compatible model even when Anthropic is preferred" do
+    config = build(
+      "OPENAI_ACCESS_TOKEN" => "sk-test",
+      "OPENAI_URI_BASE" => "https://api.deepseek.com",
+      "OPENAI_MODEL" => "deepseek-chat",
+      "ANTHROPIC_API_KEY" => "sk-ant",
+      "LLM_PROVIDER" => "anthropic"
+    )
+    quote = config.routes_for(:quote_used_price).first
+
+    assert_equal "openai_compatible", quote.endpoint.name
+    assert_equal "deepseek-chat", quote.model.name
+    assert_equal "quote_used_price", quote.prompt
+    assert_equal "anthropic", config.routes_for(:categorize).first.endpoint.name
+  end
+
+  test "used price quotes are unset when only Anthropic is configured" do
+    assert_empty build("ANTHROPIC_API_KEY" => "sk-ant").routes_for(:quote_used_price)
+  end
+
   test "an inherited OpenAI URL without a version gets /v1 for embeddings, as for chat; EMBEDDING_URI_BASE stays as written" do
     VectorStore::Pgvector.stubs(:available?).returns(true)
     Setting.stubs(:openai_access_token).returns("sk-saved")

@@ -53,6 +53,30 @@
                                 label: t("other_assets.form.serial_number"),
                                 placeholder: t("other_assets.form.serial_number_placeholder") %>
 
+      <% if preview_features_enabled? %>
+        <div class="space-y-2">
+          <div class="flex items-center gap-2">
+            <%= render DS::Pill.new(label: t("shared.preview")) %>
+            <p class="text-sm text-primary"><%= t("other_assets.form.auto_valuation") %></p>
+          </div>
+          <p class="text-xs text-secondary"><%= t("other_assets.form.auto_valuation_hint") %></p>
+          <%= asset_form.hidden_field :valuation_provider, value: OtherAsset::PROVIDERS.first %>
+          <label class="flex items-center gap-2 text-sm text-primary">
+            <%= asset_form.check_box :mainland_china, class: "checkbox" %>
+            <span><%= t("other_assets.form.mainland_china") %></span>
+          </label>
+          <label class="flex items-center gap-2 text-sm text-primary">
+            <%= asset_form.check_box :auto_valuation_enabled, class: "checkbox" %>
+            <span><%= t("other_assets.form.auto_valuation_enabled") %></span>
+          </label>
+          <%= asset_form.number_field :valuation_interval_days,
+                                      label: t("other_assets.form.valuation_interval"),
+                                      min: 1,
+                                      max: 90,
+                                      step: 1 %>
+        </div>
+      <% end %>
+
       <% OtherAsset::METADATA_KEYS.each do |category, keys| %>
         <% next if keys.empty? %>
         <% category_selected = account.accountable.subtype == category %>

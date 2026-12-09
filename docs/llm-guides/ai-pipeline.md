@@ -125,6 +125,7 @@ flowchart LR
 | `shadow_categorize` | background | generation: structured_output; judgement: judge | Categories (shadow runs) (family) | Transaction names; Transaction amounts; Categories your bank suggests; Your category names |
 | `detect_merchants` | background | structured_output | Merchants (family) | Transaction names; Merchant names |
 | `enhance_merchants` | background | structured_output | Merchants (family) | Merchant names |
+| `quote_used_price` | background | structured_output | Used prices (family) | The brand, model, specs, condition and category of an item you own |
 <!-- /ai:routes_doc -->
 
 **Tests**

@@ -7,7 +7,8 @@ class AiFeatureGuardTest < ActiveSupport::TestCase
   AI_ACTIONS = {
     "Bills::SmartConfigurationsController#create" => :bill_setup,
     "RecurringTransactions::SmartFillsController#create" => :bill_setup,
-    "FamilyMerchantsController#enhance" => :enhance_merchants
+    "FamilyMerchantsController#enhance" => :enhance_merchants,
+    "OtherAssetsController#refresh_valuation" => :quote_used_price
   }.freeze
 
   # Chat's entry points keep chat's own checks, not `requires_ai :chat`. The list may only shrink.

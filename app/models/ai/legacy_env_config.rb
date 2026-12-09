@@ -22,7 +22,8 @@ class Ai::LegacyEnvConfig
   # simplified one on custom servers, and Anthropic's own.
   PROMPTS = {
     categorize: "categorize_transactions", detect_merchants: "detect_merchants",
-    enhance_merchants: "enhance_merchants", bill_setup: "bill_setup"
+    enhance_merchants: "enhance_merchants", bill_setup: "bill_setup",
+    quote_used_price: "quote_used_price"
   }.freeze
   SIMPLE_PROMPTS = %i[categorize detect_merchants enhance_merchants].freeze   # bill setup has one OpenAI prompt
   # main asked an OpenAI-compatible server for `json_object`, with no schema, for these two, and for
@@ -112,6 +113,9 @@ class Ai::LegacyEnvConfig
     routes[:categorize] = route_list(:categorize, jev_first ? [ jev_model ] : preferred)
     routes[:shadow_categorize] = route_list(:shadow_categorize, jev_first ? preferred : [ jev_model ].compact)
     routes[:embed] = route_list(:embed, [ embed_route_model ].compact)
+    # Mainland used prices share the OpenAI-compatible endpoint (DeepSeek), even
+    # when another provider is preferred for the rest of the instance.
+    routes[:quote_used_price] = route_list(:quote_used_price, [ llm[:openai]&.last ].compact)
 
     endpoints = (llm.values.map(&:first) + [ jev_model, agent_model, embed_model ].compact.map(&:endpoint)).uniq
     models = (reached + [ jev_model, agent_model, embed_model, embed_route_model ]).compact.uniq

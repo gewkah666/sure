@@ -67,6 +67,13 @@ sync_property_valuations:
   queue: "scheduled"
   description: "Refreshes AVM property valuations once a month (providers enforce tight monthly request caps)"
 
+sync_other_asset_valuations:
+  cron: "15 2 * * *" # daily at 2:15 AM
+  class: "SyncOtherAssetValuationsJob"
+  active_job: true
+  queue: "scheduled"
+  description: "Refreshes mainland China used prices for Other Assets that opted in"
+
 clean_data:
   cron: "0 3 * * *" # daily at 3:00 AM
   class: "DataCleanerJob"

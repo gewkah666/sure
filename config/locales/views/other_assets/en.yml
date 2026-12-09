@@ -24,6 +24,11 @@ en:
       condition_none: Not set
       serial_number: Serial number
       serial_number_placeholder: Optional
+      auto_valuation: Automatic used price
+      auto_valuation_hint: Mainland China and CNY only. A lookup updates the current value when it finds a checkable listing. It does not change the purchase price.
+      mainland_china: This item is in mainland China
+      auto_valuation_enabled: Look up the used price on a schedule
+      valuation_interval: Days between lookups
       metadata_heading: Category details
     kinds:
       physical: Physical items
@@ -109,3 +114,27 @@ en:
         current_value: Current value
         unknown: Unknown
         edit_account_details: Edit account details
+        used_price: Mainland China used price
+        used_price_updated: Last successful lookup on %{date}
+        used_price_confidence: Confidence %{confidence}
+        used_price_range: Range %{low} to %{high} CNY
+        used_price_sample: "%{platform} · %{price} CNY · %{observed_on}"
+        refresh_used_price: Refresh used price
+        confidence:
+          low: low
+          medium: medium
+          high: high
+        errors:
+          insufficient_sample: No checkable listing was found, so the current value was not changed.
+          model_mismatch: The listings were not for this item, so the current value was not changed.
+          not_configured: The used-price lookup is not configured.
+          currency_mismatch: Automatic pricing stays off unless the account currency is CNY.
+          outside_mainland: Automatic pricing is only available for mainland China.
+          balance_update_failed: The lookup succeeded, but the current value could not be saved.
+          no_family_consent: A family admin needs to turn AI on before this lookup can run.
+          capability_missing: The configured model cannot return a structured quote.
+          user_disabled: Turn AI on before refreshing this price.
+          request_failed: The lookup failed. The current value was not changed.
+    refresh_valuation:
+      queued: The used-price lookup has started. The new value will appear when it finishes.
+      not_enabled: Turn on automatic pricing for this item before refreshing it.

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -1970,17 +1970,31 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130000) do
   end
 
   create_table "other_assets", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.boolean "auto_valuation_enabled", default: false, null: false
     t.string "brand"
     t.string "condition"
     t.datetime "created_at", null: false
     t.jsonb "item_metadata", default: {}, null: false
     t.jsonb "locked_attributes", default: {}
+    t.boolean "mainland_china", default: false, null: false
     t.string "model"
     t.boolean "purchase_recorded", default: false, null: false
     t.string "serial_number"
     t.string "specs"
     t.string "subtype"
     t.datetime "updated_at", null: false
+    t.string "valuation_confidence"
+    t.integer "valuation_interval_days", default: 7, null: false
+    t.text "valuation_last_error"
+    t.date "valuation_last_synced_on"
+    t.decimal "valuation_price_high", precision: 19, scale: 4
+    t.decimal "valuation_price_low", precision: 19, scale: 4
+    t.string "valuation_provider"
+    t.jsonb "valuation_samples", default: [], null: false
+    t.index ["valuation_last_synced_on"], name: "index_other_assets_on_used_price_sync", order: "NULLS FIRST", where: "(auto_valuation_enabled AND (valuation_provider IS NOT NULL))"
+    t.check_constraint "auto_valuation_enabled = false OR ((valuation_provider IS NOT NULL) AND (mainland_china = true))", name: "other_assets_auto_valuation_check"
+    t.check_constraint "valuation_interval_days >= 1 AND valuation_interval_days <= 90", name: "other_assets_valuation_interval_check"
+    t.check_constraint "valuation_provider IS NULL OR (valuation_provider::text = ANY (ARRAY['deepseek'::character varying::text]))", name: "other_assets_valuation_provider_check"
   end
 
   create_table "other_liabilities", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|

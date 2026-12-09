@@ -37,6 +37,46 @@
   </div>
 <% end %>
 
+<% if preview_features_enabled? && asset.auto_valuation_enabled? %>
+  <div class="space-y-2 pt-4">
+    <div class="flex items-center gap-2">
+      <%= render DS::Pill.new(label: t("shared.preview")) %>
+      <p class="text-sm text-primary"><%= t(".used_price") %></p>
+    </div>
+    <% if asset.valuation_last_synced_on.present? %>
+      <p class="text-sm text-secondary">
+        <%= t(".used_price_updated", date: l(asset.valuation_last_synced_on, format: :long)) %>
+      </p>
+    <% end %>
+    <% if asset.valuation_confidence.present? %>
+      <p class="text-sm text-secondary">
+        <%= t(".used_price_confidence", confidence: t(".confidence.#{asset.valuation_confidence}", default: asset.valuation_confidence)) %>
+      </p>
+    <% end %>
+    <% if asset.valuation_price_low.present? && asset.valuation_price_high.present? %>
+      <p class="text-sm text-secondary">
+        <%= t(".used_price_range", low: asset.valuation_price_low, high: asset.valuation_price_high) %>
+      </p>
+    <% end %>
+    <% if asset.valuation_failure_message.present? %>
+      <p class="text-sm text-destructive"><%= asset.valuation_failure_message %></p>
+    <% end %>
+    <% Array(asset.valuation_samples).each do |sample| %>
+      <p class="text-sm text-secondary">
+        <%= t(".used_price_sample", platform: sample["platform"], price: sample["price"], observed_on: sample["observed_on"]) %>
+        <%= render DS::Link.new(text: sample["title"], href: sample["url"], variant: "default", target: "_blank") %>
+      </p>
+    <% end %>
+    <%= render DS::Button.new(
+      text: t(".refresh_used_price"),
+      href: refresh_valuation_other_asset_path(account),
+      variant: "outline",
+      icon: "refresh-cw",
+      data: { turbo_frame: "_top" }
+    ) %>
+  </div>
+<% end %>
+
 <div class="flex justify-center py-8">
   <%= render DS::Link.new(
     text: t(".edit_account_details"),

@@ -43,6 +43,7 @@ class OtherAsset < ApplicationRecord
   }.freeze
 
   CONDITIONS = %w[new like_new excellent good fair poor].freeze
+  PROVIDERS = %w[deepseek].freeze
 
   # Form inputs for the purchase price and date, stored on the opening anchor.
   # A blank price is not filled from the current market value.
@@ -52,7 +53,16 @@ class OtherAsset < ApplicationRecord
 
   validates :subtype, inclusion: { in: SUBTYPES.keys }, allow_blank: true
   validates :condition, inclusion: { in: CONDITIONS }, allow_blank: true
+  validates :valuation_provider, inclusion: { in: PROVIDERS }, allow_nil: true
+  validates :valuation_interval_days, numericality: { only_integer: true, greater_than_or_equal_to: 1, less_than_or_equal_to: 90 }
+  validates :valuation_confidence, inclusion: { in: %w[low medium high] }, allow_nil: true
   validate :purchase_date_is_valid, if: :persisted?
+  validate :auto_valuation_is_allowed, if: :auto_valuation_enabled?
+
+  scope :quoting, -> {
+    joins(:account).where(auto_valuation_enabled: true, mainland_china: true, valuation_provider: PROVIDERS)
+      .where(accounts: { currency: "CNY", status: "active" })
+  }
 
   before_validation :normalize_item_metadata
   before_save :assign_purchase_recorded
@@ -75,6 +85,75 @@ class OtherAsset < ApplicationRecord
     return nil unless price
 
     Trend.new(current: account.balance_money, previous: price)
+  end
+
+  def eligible_for_used_price?
+    auto_valuation_enabled? && mainland_china? && valuation_provider.in?(PROVIDERS) &&
+      account&.active? && account.currency == "CNY"
+  end
+
+  # Due when this item has never had a successful quote, or the last success
+  # is at least valuation_interval_days ago. A forced refresh ignores this.
+  def valuation_due?(on: Date.current)
+    valuation_last_synced_on.blank? || valuation_last_synced_on <= on - valuation_interval_days
+  end
+
+  # Identity sent to the model. Serial numbers, the purchase price, and the
+  # current balance stay out of the prompt.
+  def used_price_prompt_item
+    {
+      id: id.to_s,
+      category: subtype.to_s,
+      brand: brand.to_s,
+      model: model.to_s,
+      specs: specs.to_s,
+      condition: condition.to_s,
+      details: item_metadata.to_h.map { |key, value| "#{key}: #{value}" }.join(", ")
+    }
+  end
+
+  def valuation_failure_message
+    return if valuation_last_error.blank?
+    return I18n.t("other_assets.tabs.overview.errors.#{valuation_last_error}") if Provider::UsedPriceConcept::FAILURE_CODES.include?(valuation_last_error)
+
+    valuation_last_error
+  end
+
+  # Writes the current market value. The opening anchor, which holds a recorded
+  # purchase price, is not part of this update.
+  def apply_used_price!(quote)
+    result = nil
+    transaction do
+      result = account.set_current_balance(quote.price.to_d)
+      raise ActiveRecord::Rollback unless result&.success?
+
+      update!(
+        valuation_last_synced_on: Date.current,
+        valuation_last_error: nil,
+        valuation_confidence: %w[low medium high].include?(quote.confidence) ? quote.confidence : nil,
+        valuation_price_low: optional_amount(quote.low),
+        valuation_price_high: optional_amount(quote.high),
+        valuation_samples: quote.samples.map(&:as_stored)
+      )
+    end
+    return true if result&.success?
+
+    record_valuation_failure!("balance_update_failed", message: result&.error, source: self.class.name)
+    false
+  end
+
+  def record_valuation_failure!(code, message: nil, source: self.class.name)
+    stored = code.to_s == "request_failed" && message.present? ? message.truncate(300) : code.to_s.truncate(300)
+    update!(valuation_last_error: stored)
+    DebugLogEntry.capture(
+      category: "provider_sync_error",
+      level: "error",
+      message: message.presence || "Used price lookup failed: #{code}",
+      source: source,
+      provider_key: valuation_provider,
+      account: account,
+      metadata: { other_asset_id: id, code: code.to_s }
+    )
   end
 
   class << self
@@ -214,8 +293,27 @@ class OtherAsset < ApplicationRecord
       raise ActiveRecord::RecordInvalid.new(self)
     end
 
+    def auto_valuation_is_allowed
+      errors.add(:valuation_provider, :blank) if valuation_provider.blank?
+      # On create, `account` is still nil: Account#used_price_needs_cny checks
+      # the currency on the row being saved.
+      errors.add(:auto_valuation_enabled, :requires_cny) if account && account.currency != "CNY"
+      errors.add(:auto_valuation_enabled, :requires_mainland_china) unless mainland_china?
+    end
+
+    def optional_amount(value)
+      return nil if value.nil?
+
+      decimal = value.to_d
+      decimal.positive? ? decimal : nil
+    end
+
     def ignored_enrichable_attributes
-      super + %w[initial_balance initial_balance_shown purchase_date]
+      super + %w[
+        initial_balance initial_balance_shown purchase_date
+        valuation_last_synced_on valuation_last_error valuation_confidence
+        valuation_price_low valuation_price_high valuation_samples
+      ]
     end
 
     def normalize_item_metadata
