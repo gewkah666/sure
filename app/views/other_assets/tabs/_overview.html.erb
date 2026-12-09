@@ -1,7 +1,9 @@
 <%# locals: (account:) %>
 <% asset = account.other_asset %>
 
-<div class="grid grid-cols-3 gap-2">
+<%= render "accounts/purchase_summary", account: account %>
+
+<div class="grid grid-cols-3 gap-2 mt-2">
   <%= summary_card title: t(".category") do %>
     <%= account.short_subtype_label %>
   <% end %>
@@ -20,10 +22,6 @@
 
   <%= summary_card title: t(".serial_number") do %>
     <%= asset.serial_number.presence || t(".unknown") %>
-  <% end %>
-
-  <%= summary_card title: t(".current_value") do %>
-    <%= format_money account.balance_money %>
   <% end %>
 </div>
 

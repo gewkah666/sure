@@ -8,6 +8,9 @@ en:
       title: Enter asset details
       balance_tracking_info: "Other Assets are tracked via manual valuations using 'New Balance', not transactions. Cashflow will not affect the account balance."
     form:
+      purchase_price: Purchase price
+      purchase_date: Purchase date
+      purchase_price_hint: Optional. Leave blank to hide gain or loss. Updating the current value does not change a price you enter.
       subtype_label: Category
       subtype_prompt: Select a category
       subtype_none: None

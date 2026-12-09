@@ -7,6 +7,15 @@ zh-CN:
         part_transferred: 此拆分交易的某一部分已关联为转账。请先移除该转账，然后再删除此交易。
   accounts:
     not_authorized: 您没有权限管理此账户
+    purchase:
+      price: 买入价
+      price_short: 买入
+      current_value: 当前市值
+      difference: 差额
+      date: 买入日
+      from_trades: 买入价是各笔成交成本的合计。行情更新不会改变这个合计。
+      account_hint: 仅在还没有成交时使用。之后补上的成交以成交成本为准，买入价不会再计入净资产。
+      edit_account_details: 编辑账户详情
     account:
       complete_setup: 完成设置
       edit: 编辑

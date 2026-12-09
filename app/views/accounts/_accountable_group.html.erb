@@ -98,6 +98,7 @@
               <% end %>
             </div>
             <%= tag.p account.short_subtype_label, class: "text-sm text-secondary truncate" %>
+            <%= render "accounts/purchase_line", account: account %>
           </div>
 
           <div class="ml-auto text-right grow h-10">

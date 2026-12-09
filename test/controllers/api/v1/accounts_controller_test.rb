@@ -231,7 +231,7 @@ class Api::V1::AccountsControllerTest < ActionDispatch::IntegrationTest
       accounts(:property) => "single_family_home",
       accounts(:vehicle) => "sedan",
       accounts(:crypto) => "exchange",
-      accounts(:other_asset) => "collectible",
+      accounts(:other_asset) => "collectibles",
       accounts(:other_liability) => "personal_debt"
     }
 

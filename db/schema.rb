@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -596,6 +596,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_120000) do
   end
 
   create_table "cryptos", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.decimal "account_purchase_price", precision: 19, scale: 4
+    t.date "account_purchased_on"
     t.datetime "created_at", null: false
     t.jsonb "locked_attributes", default: {}
     t.string "subtype"
@@ -1554,6 +1556,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_120000) do
   end
 
   create_table "investments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.decimal "account_purchase_price", precision: 19, scale: 4
+    t.date "account_purchased_on"
     t.datetime "created_at", null: false
     t.jsonb "locked_attributes", default: {}
     t.string "subtype"
@@ -1972,6 +1976,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_120000) do
     t.jsonb "item_metadata", default: {}, null: false
     t.jsonb "locked_attributes", default: {}
     t.string "model"
+    t.boolean "purchase_recorded", default: false, null: false
     t.string "serial_number"
     t.string "specs"
     t.string "subtype"
