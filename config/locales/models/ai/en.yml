@@ -19,6 +19,7 @@ en:
       detect_merchants: Merchants
       embed: Documents
       extract_pdf: PDF import
+      quote_used_price: Used prices
     sends:
       bill_configuration: The bill's current settings
       category_names: Your category names
@@ -33,3 +34,4 @@ en:
       transaction_dates: Transaction dates
       transaction_names: Transaction names
       uploaded_document: The document you upload
+      item_identity: The brand, model, specs, condition and category of an item you own

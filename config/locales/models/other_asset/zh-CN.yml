@@ -1,0 +1,16 @@
+---
+zh-CN:
+  activerecord:
+    errors:
+      models:
+        other_asset:
+          attributes:
+            auto_valuation_enabled:
+              requires_cny: 只能在账户货币为人民币时开启
+              requires_mainland_china: 只能为中国大陆的物品开启
+            valuation_provider:
+              blank: 需要选择
+              inclusion: 不是可用的二手价来源
+            valuation_interval_days:
+              greater_than_or_equal_to: 必须在 1 到 90 天之间
+              less_than_or_equal_to: 必须在 1 到 90 天之间

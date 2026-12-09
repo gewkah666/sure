@@ -11,6 +11,10 @@ class Account < ApplicationRecord
   # Property checks its cost tag once it belongs to a saved account; a new
   # one cannot reach the family yet, so the new account checks it.
   validate :cost_tag_in_family, if: -> { new_record? && property? && accountable&.cost_tag_id.present? }
+  # A new Other Asset validates before its has_one :account can see this row.
+  # after_validation runs once that check has finished, so an error added here
+  # is not cleared by the nested record's own valid?.
+  after_validation :used_price_needs_cny, if: -> { new_record? && other_asset? && accountable&.auto_valuation_enabled? }
   validates :name, :balance, :currency, presence: true
   validate :owner_belongs_to_family, if: -> { owner_id.present? && family_id.present? }
 
@@ -1161,6 +1165,14 @@ class Account < ApplicationRecord
       return if family && accountable.cost_tag_in?(family)
 
       errors.add(:base, :cost_tag_other_family)
+    end
+
+    def used_price_needs_cny
+      return if currency == "CNY" || accountable.account.present?
+      return if accountable.errors.added?(:auto_valuation_enabled, :requires_cny)
+
+      accountable.errors.add(:auto_valuation_enabled, :requires_cny)
+      errors.add(:base, accountable.errors.full_messages_for(:auto_valuation_enabled).to_sentence)
     end
 
     # AASM transition callbacks run after the timestamp is set and before the

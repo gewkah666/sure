@@ -1,0 +1,16 @@
+---
+en:
+  activerecord:
+    errors:
+      models:
+        other_asset:
+          attributes:
+            auto_valuation_enabled:
+              requires_cny: can only be turned on when the account currency is CNY
+              requires_mainland_china: can only be turned on for an item in mainland China
+            valuation_provider:
+              blank: must be selected
+              inclusion: is not a used-price provider
+            valuation_interval_days:
+              greater_than_or_equal_to: must be from 1 to 90 days
+              less_than_or_equal_to: must be from 1 to 90 days

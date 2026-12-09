@@ -49,6 +49,43 @@ class Ai::SchemaTest < ActiveSupport::TestCase
     assert_equal({ name: nil, amount: nil, day_of_month: nil, bill_type: nil, autopay: nil }, Ai::Schema.coerce(nulls, BILL))
   end
 
+  test "the row id filter does not drop objects in a nested list" do
+    schema = {
+      type: "object",
+      properties: {
+        quotes: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              asset_id: { type: "string" },
+              samples: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: { title: { type: "string" } },
+                  additionalProperties: false
+                }
+              }
+            },
+            additionalProperties: false
+          }
+        }
+      },
+      additionalProperties: false
+    }
+    value = Ai::Schema.coerce(
+      { "quotes" => [
+        { "asset_id" => "a1", "samples" => [ { "title" => "Canon" } ] },
+        { "samples" => [ { "title" => "no id" } ] }
+      ] },
+      schema,
+      required: [ :asset_id ]
+    )
+
+    assert_equal [ { asset_id: "a1", samples: [ { title: "Canon" } ] } ], value[:quotes]
+  end
+
   test "an answer that isn't an object, or lacks its list, is invalid output" do
     assert_raises(Ai::Error::InvalidOutput) { Ai::Schema.coerce("text", BILL) }
     assert_raises(Ai::Error::InvalidOutput) { Ai::Schema.coerce({ "something" => [] }, LIST) }

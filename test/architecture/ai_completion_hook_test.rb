@@ -35,7 +35,7 @@ class AiCompletionHookTest < ActiveJob::TestCase
     def ai_failed(error) = self.class.log << [ @feature, :failed, error.class ]
   end
 
-  FEATURES = %i[bill_setup categorize detect_merchants enhance_merchants].freeze
+  FEATURES = %i[bill_setup categorize detect_merchants enhance_merchants quote_used_price].freeze
 
   setup do
     Requester.log = []
@@ -157,6 +157,15 @@ class AiCompletionHookTest < ActiveJob::TestCase
         merchant = ProviderMerchant.create!(source: "lunchflow", name: "Hook Shop", provider_merchant_id: "lf_hook_shop")
         create_transaction(account:, name: "Hook Shop purchase", merchant:)
         ProviderMerchant::Enhancer.enhance_later(@family)
+      },
+      quote_used_price: lambda {
+        asset_account = @family.accounts.create_and_sync(
+          { name: "Hook camera", balance: 1000, currency: "CNY", accountable_type: "OtherAsset",
+            accountable_attributes: { subtype: "cameras_lenses", brand: "Canon", model: "R6",
+                                      auto_valuation_enabled: true, mainland_china: true, valuation_provider: "deepseek" } },
+          skip_initial_sync: true
+        )
+        Ai::GenerationRun.enqueue(:quote_used_price, family: @family, ids: [ asset_account.other_asset.id ])
       }
     }
     assert_equal Ai::Requesters::CLASSES.keys.sort, starts.keys.sort, "every requester is driven here"
@@ -195,6 +204,8 @@ class AiCompletionHookTest < ActiveJob::TestCase
         { merchants: request_ids(request, :merchants, :transaction_id).map { { transaction_id: _1, business_name: nil, business_url: nil } } }
       when :enhance_merchants
         { merchants: request_ids(request, :merchants, :merchant_id).map { { merchant_id: _1, business_url: nil } } }
+      when :quote_used_price
+        { quotes: request_ids(request, :quotes, :asset_id).map { { asset_id: _1, matched: false, price: nil, currency: "CNY", low: nil, high: nil, confidence: nil, reason: "no sample", samples: [] } } }
       end
     end
 

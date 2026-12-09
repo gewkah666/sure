@@ -1,0 +1,13 @@
+Quote each item from mainland China second-hand listings. Prices are CNY.
+
+<% items.each do |item| %>
+Item
+id: <%= item[:id] %>
+category: <%= item[:category] %>
+brand: <%= item[:brand] %>
+model: <%= item[:model] %>
+specs: <%= item[:specs] %>
+condition: <%= item[:condition] %>
+details: <%= item[:details] %>
+
+<% end %>

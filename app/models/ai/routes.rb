@@ -26,7 +26,9 @@ module Ai::Routes
     detect_merchants:  { lane: :background,  needs: %i[structured_output],      consent: :family,
                          sends: %i[transaction_names merchant_names] },
     enhance_merchants: { lane: :background,  needs: %i[structured_output], consent_as: :detect_merchants, consent: :family,
-                         sends: %i[merchant_names] }
+                         sends: %i[merchant_names] },
+    quote_used_price:  { lane: :background,  needs: %i[structured_output],      consent: :family,
+                         sends: %i[item_identity] }
   }.freeze
 
   # Each lane's queue. Interactive work runs in the worker's `ai_chat` capsule, the

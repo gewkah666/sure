@@ -19,6 +19,7 @@ zh-CN:
       detect_merchants: 商户
       embed: 文档
       extract_pdf: PDF 导入
+      quote_used_price: 二手价
     sends:
       bill_configuration: 该账单的当前设置
       category_names: 您的分类名称
@@ -33,3 +34,4 @@ zh-CN:
       transaction_dates: 交易日期
       transaction_names: 交易名称
       uploaded_document: 您上传的文档
+      item_identity: 你持有的物品的品牌、型号、规格、成色和品类

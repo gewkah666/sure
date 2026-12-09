@@ -80,6 +80,72 @@ class OtherAssetsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Software", @account.short_subtype_label
   end
 
+  test "edit form offers automatic pricing when preview features are on" do
+    @user.update!(preferences: (@user.preferences || {}).merge("preview_features_enabled" => true))
+
+    get edit_other_asset_url(@account)
+
+    assert_response :success
+    assert_select "input[name=?]", "account[accountable_attributes][auto_valuation_enabled]"
+    assert_select "input[name=?]", "account[accountable_attributes][valuation_interval_days]"
+  end
+
+  test "edit form hides automatic pricing until preview features are on" do
+    get edit_other_asset_url(@account)
+
+    assert_response :success
+    assert_select "input[name=?]", "account[accountable_attributes][auto_valuation_enabled]", count: 0
+  end
+
+  test "refresh queues a forced lookup for an opted-in item" do
+    @user.update!(preferences: (@user.preferences || {}).merge("preview_features_enabled" => true))
+    use_ai_routes
+    @account.update!(currency: "CNY")
+    @account.other_asset.update!(auto_valuation_enabled: true, mainland_china: true, valuation_provider: "deepseek")
+
+    assert_enqueued_with(job: SyncOtherAssetValuationsJob, args: [ { other_asset_id: @account.other_asset.id, force: true } ]) do
+      post refresh_valuation_other_asset_path(@account)
+    end
+
+    assert_redirected_to account_path(@account)
+  end
+
+  test "refresh does nothing until automatic pricing is on" do
+    @user.update!(preferences: (@user.preferences || {}).merge("preview_features_enabled" => true))
+    use_ai_routes
+
+    assert_no_enqueued_jobs only: SyncOtherAssetValuationsJob do
+      post refresh_valuation_other_asset_path(@account)
+    end
+
+    assert_redirected_to account_path(@account)
+  end
+
+  test "refresh stays behind the preview gate" do
+    @account.update!(currency: "CNY")
+    @account.other_asset.update!(auto_valuation_enabled: true, mainland_china: true, valuation_provider: "deepseek")
+
+    assert_no_enqueued_jobs only: SyncOtherAssetValuationsJob do
+      post refresh_valuation_other_asset_path(@account)
+    end
+
+    assert_redirected_to root_path
+  end
+
+  test "overview shows a failed lookup when preview pricing is on" do
+    @user.update!(preferences: (@user.preferences || {}).merge("preview_features_enabled" => true))
+    @account.update!(currency: "CNY")
+    @account.other_asset.update!(
+      auto_valuation_enabled: true, mainland_china: true, valuation_provider: "deepseek",
+      valuation_last_error: "insufficient_sample"
+    )
+
+    get account_url(@account, tab: "overview")
+
+    assert_response :success
+    assert_match I18n.t("other_assets.tabs.overview.errors.insufficient_sample"), response.body
+  end
+
   test "show overview includes category label" do
     @account.other_asset.update!(subtype: "watches", brand: "Seiko", model: "Presage")
 

@@ -3,7 +3,7 @@ class Provider::Registry
 
   Error = Class.new(StandardError)
 
-  CONCEPTS = %i[exchange_rates securities llm property_valuations]
+  CONCEPTS = %i[exchange_rates securities llm property_valuations used_prices]
 
   validates :concept, inclusion: { in: CONCEPTS }
 
@@ -186,6 +186,14 @@ class Provider::Registry
 
         Provider::Terrascoutx.new(api_key)
       end
+
+      # Shares the OpenAI-compatible client. Nil when that client cannot be built,
+      # which is also when quote_used_price has no route.
+      def deepseek
+        return nil unless openai
+
+        Provider::Deepseek.new
+      end
   end
 
   def initialize(concept)
@@ -223,6 +231,8 @@ class Provider::Registry
         %i[openai anthropic]
       when :property_valuations
         %i[rentcast realie chimnie terrascoutx]
+      when :used_prices
+        %i[deepseek]
       else
         %i[plaid_us plaid_eu github openai anthropic]
       end
