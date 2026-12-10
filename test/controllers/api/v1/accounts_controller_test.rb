@@ -375,7 +375,127 @@ class Api::V1::AccountsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  # -- create --
+
+  test "creates an other asset account with a read-write key" do
+    key = write_api_key
+
+    assert_difference "Account.count", 1 do
+      post "/api/v1/accounts", params: { account: other_asset_params }, headers: api_headers(key)
+    end
+
+    assert_response :created
+    body = JSON.parse(response.body)
+    assert_equal "iPhone 15 Pro", body["name"]
+    assert_equal "digital_electronics", body["subtype"]
+    assert_equal "other_asset", body["account_type"]
+    assert_equal "asset", body["classification"]
+  end
+
+  test "created account current value starts at zero" do
+    post "/api/v1/accounts", params: { account: other_asset_params }, headers: api_headers(write_api_key)
+
+    assert_response :created
+    account = Account.find(JSON.parse(response.body)["id"])
+    assert_equal 0, account.balance
+    assert_equal 6_000.to_d, account.opening_anchor_balance
+    assert_equal 1.year.ago.to_date, account.opening_anchor_date
+  end
+
+  test "rejects create with a read-only key" do
+    post "/api/v1/accounts", params: { account: other_asset_params }, headers: api_headers(@api_key)
+
+    assert_response :forbidden
+    assert_equal "insufficient_scope", JSON.parse(response.body)["error"]
+  end
+
+  test "a guest cannot create an other asset account" do
+    guest = family_guest
+    guest.api_keys.active.destroy_all
+    key = ApiKey.create!(user: guest, name: "Guest RW", scopes: [ "read_write" ], source: "web",
+                         display_key: "guest_rw_#{SecureRandom.hex(8)}")
+
+    assert_no_difference "Account.count" do
+      post "/api/v1/accounts", params: { account: other_asset_params }, headers: api_headers(key)
+    end
+
+    assert_response :forbidden
+    assert_equal "forbidden", JSON.parse(response.body)["error"]
+  end
+
+  test "rejects an unknown subtype with 422" do
+    key = write_api_key
+
+    assert_no_difference "Account.count" do
+      post "/api/v1/accounts", params: { account: other_asset_params.merge(subtype: "antique_books") }, headers: api_headers(key)
+    end
+
+    assert_response :unprocessable_entity
+    body = JSON.parse(response.body)
+    assert_equal "validation_failed", body["error"]
+    assert_match(/Subtype/, body["message"])
+  end
+
+  test "rejects a negative purchase price with 422" do
+    key = write_api_key
+
+    assert_no_difference "Account.count" do
+      post "/api/v1/accounts", params: { account: other_asset_params.merge(purchase_price: -1) }, headers: api_headers(key)
+    end
+
+    assert_response :unprocessable_entity
+    assert_match(/must not be negative/, JSON.parse(response.body)["message"])
+  end
+
+  test "rejects a future purchase date with 422" do
+    key = write_api_key
+
+    assert_no_difference "Account.count" do
+      post "/api/v1/accounts", params: { account: other_asset_params.merge(purchase_date: (Date.current + 1).iso8601) }, headers: api_headers(key)
+    end
+
+    assert_response :unprocessable_entity
+    assert_match(/must not be in the future/, JSON.parse(response.body)["message"])
+  end
+
+  test "is idempotent by external_id" do
+    key = write_api_key
+    body = { account: other_asset_params.merge(external_id: "api-item-1") }
+
+    post "/api/v1/accounts", params: body, headers: api_headers(key)
+    assert_response :created
+    first_id = JSON.parse(response.body)["id"]
+
+    assert_no_difference "Account.count" do
+      post "/api/v1/accounts", params: body, headers: api_headers(key)
+    end
+
+    assert_response :ok
+    assert_equal first_id, JSON.parse(response.body)["id"]
+  end
+
   private
+
+    def write_api_key
+      @write_api_key ||= ApiKey.create!(
+        user: @user,
+        name: "Test Write Key",
+        scopes: [ "read_write" ],
+        source: "web",
+        display_key: "test_write_#{SecureRandom.hex(8)}"
+      )
+    end
+
+    def other_asset_params
+      {
+        name: "iPhone 15 Pro",
+        subtype: "digital_electronics",
+        brand: "Apple",
+        model: "A3104",
+        purchase_price: 6_000,
+        purchase_date: 1.year.ago.to_date.iso8601
+      }
+    end
 
     def assert_invalid_include_disabled(value)
       assert_response :unprocessable_entity, "include_disabled=#{value.inspect}"

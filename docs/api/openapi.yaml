@@ -5350,6 +5350,93 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ErrorResponse"
+    post:
+      summary: Create an other asset account
+      tags:
+      - Accounts
+      security:
+      - apiKeyAuth: []
+      parameters: []
+      responses:
+        '201':
+          description: account created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/AccountDetail"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '403':
+          description: guest forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+        '422':
+          description: unknown subtype
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ErrorResponse"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - account
+              properties:
+                account:
+                  type: object
+                  required:
+                  - name
+                  - subtype
+                  properties:
+                    name:
+                      type: string
+                      description: What the user calls this item
+                    subtype:
+                      type: string
+                      description: One of the Other Asset categories
+                    purchase_price:
+                      type: number
+                      description: Optional purchase price; must not be negative
+                    purchase_date:
+                      type: string
+                      format: date
+                      description: Optional purchase date; not a future date
+                    brand:
+                      type: string
+                    model:
+                      type: string
+                    specs:
+                      type: string
+                    condition:
+                      type: string
+                    serial_number:
+                      type: string
+                    item_metadata:
+                      type: object
+                      description: Category-specific details
+                    mainland_china:
+                      type: boolean
+                    auto_valuation_enabled:
+                      type: boolean
+                    valuation_provider:
+                      type: string
+                    valuation_interval_days:
+                      type: integer
+                      minimum: 1
+                      maximum: 90
+                    external_id:
+                      type: string
+                      description: Optional idempotency key; a resubmit returns the
+                        existing account
+        required: true
   "/api/v1/accounts/{id}":
     parameters:
     - name: id

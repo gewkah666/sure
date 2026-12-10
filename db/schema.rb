@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -106,6 +106,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_110000) do
     t.datetime "disabled_at"
     t.boolean "enable_category_matcher", default: true, null: false
     t.boolean "exclude_from_reports", default: false, null: false
+    t.string "external_id"
     t.uuid "family_id", null: false
     t.uuid "import_id"
     t.string "institution_domain"
@@ -125,6 +126,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_110000) do
     t.index ["currency"], name: "index_accounts_on_currency"
     t.index ["family_id", "accountable_type"], name: "index_accounts_on_family_id_and_accountable_type"
     t.index ["family_id", "exclude_from_reports"], name: "index_accounts_on_family_id_and_exclude_from_reports"
+    t.index ["family_id", "external_id"], name: "index_accounts_on_family_id_and_external_id", unique: true, where: "(external_id IS NOT NULL)"
     t.index ["family_id", "id"], name: "index_accounts_on_family_id_and_id"
     t.index ["family_id", "status", "accountable_type"], name: "index_accounts_on_family_id_status_accountable_type"
     t.index ["import_id"], name: "index_accounts_on_import_id"
