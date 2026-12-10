@@ -813,6 +813,14 @@ Rails.application.routes.draw do
   end
   resources :other_liabilities, only: %i[new create edit update]
 
+  resources :wishlist_items, only: %i[index show new create edit update] do
+    member do
+      patch :pause
+      patch :resume
+      patch :abandon
+    end
+  end
+
   resources :securities, only: :index
 
   resources :invite_codes, only: %i[index create destroy]

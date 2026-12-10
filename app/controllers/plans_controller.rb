@@ -24,6 +24,10 @@ class PlansController < ApplicationController
                                      .visible
                                      .count
 
+    # Preview-only like this hub itself. The wishlist is not an account and not
+    # part of the net worth the other two cards summarize.
+    @wishlist_items = Current.family.wishlist_items.observing.includes(:quotes).order(created_at: :desc)
+
     @breadcrumbs = [ [ t("breadcrumbs.home"), root_path ], [ t("breadcrumbs.plan"), nil ] ]
   end
 

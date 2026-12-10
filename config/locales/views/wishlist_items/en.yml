@@ -1,0 +1,120 @@
+---
+en:
+  wishlist_items:
+    intents:
+      need: Need
+      want: Want
+      replace: Replace something I own
+    statuses:
+      observing: Observing
+      paused: Paused
+      purchased: Purchased
+      abandoned: Abandoned
+    index:
+      title: Wishlist
+      subtitle: Things the household might buy, tracked with mainland China second-hand prices.
+      not_an_asset: A wishlist item is not an account. It is not part of net worth, budgets, or the balance sheet.
+      new_item: Add wishlist item
+      empty:
+        title: Nothing on the wishlist yet
+        description: Add something you are considering and record mainland China asking prices over time. Abandoning an item only changes its status.
+      uncategorized: Uncategorized
+      untitled: Untitled item
+      unknown_user: Someone
+      added_by: Added by %{name}
+      target_price: Target price
+      no_target: Not set
+      latest_quote: Latest quote
+      no_quote: No quote yet
+      cooling_off_until: "Cooling off until %{date}"
+      auto_quote_on: "Quotes every %{days} days"
+    new:
+      title: New wishlist item
+      heading: Add a wishlist item
+      subtitle: Record what you want and the price you would pay. It does not affect any account.
+    edit:
+      title: Edit wishlist item
+      heading: Edit wishlist item
+      subtitle: Update the item, the price you would pay, or its quote schedule.
+    form:
+      identity_heading: Item identity
+      identity_hint: The same identity fields as an owned Other Asset.
+      category: Category
+      brand: Brand
+      model: Model
+      specs: Specs
+      condition: Condition
+      serial_number: Serial number
+      plan_heading: What this item is for
+      intent: Intent
+      intent_prompt: Select an intent
+      intent_hint: "Choose Replace something I own to point at the held item this would replace."
+      replacement_item: Item being replaced
+      replacement_none: Not a replacement
+      replacement_hint: Only an Other Asset the household already holds can be replaced.
+      target_price: Target price (CNY)
+      target_price_hint: Optional. The most you would pay. Leave blank to skip the price comparison.
+      cooling_off_days: Cooling-off days
+      goal: Linked savings goal
+      goal_none: No linked goal
+      goal_hint: This only shows how much more is needed. It does not change the goal, its progress, or its pledged amount.
+      quotes_heading: Price tracking
+      quotes_hint: Mainland China and CNY only. Automatic quotes store a price history; they never create a valuation.
+      auto_quote_enabled: Look up second-hand prices on a schedule
+      quote_interval_days: Days between lookups
+      submit: Save wishlist item
+    create:
+      success: Wishlist item added.
+    update:
+      success: Wishlist item updated.
+    pause:
+      success: Wishlist item paused.
+      not_allowed: Only an observing item can be paused.
+    resume:
+      success: Wishlist item resumed.
+      not_allowed: Only a paused item can be resumed.
+    abandon:
+      success: Wishlist item abandoned. No account was created.
+      not_allowed: Only an observing or paused item can be abandoned.
+    show:
+      added_by_on: "Added by %{name} on %{date}"
+      edit: Edit
+      pause: Pause
+      resume: Resume
+      abandon: Abandon
+      abandon_confirm: Abandon this wishlist item? This only changes its status.
+      scope_note: This item never enters net worth, budgets, or the balance sheet. Only a purchased item becomes a held Other Asset.
+      identity_heading: Identity
+      category: Category
+      brand_model: Brand & Model
+      specs: Specs
+      condition: Condition
+      plan_heading: Plan
+      intent: Intent
+      target_price: Target price
+      cooling_off: Cooling off
+      cooling_off_active: "Until %{date} (%{days} days observed)"
+      cooling_off_done: "%{days} days elapsed"
+      auto_quote: Second-hand quotes
+      auto_quote_on: "Every %{days} days"
+      auto_quote_off: Off
+      replacement_item: Replacing
+      goal: Savings goal
+      goal_shortfall: Still to save
+      goal_shortfall_unknown: Not comparable
+      goal_hint: The goal's own progress and pledged amount are unchanged.
+      quote_history: Quote history
+      last_quote: "Last successful lookup %{date}"
+      no_quotes: No quotes have been recorded yet.
+      open_listing: Open listing
+      quotes:
+        observed_on: Date
+        price: Price
+        range: Range
+        confidence: Confidence
+        sampling_note: Sampling note
+        samples: Listings
+      confidence:
+        low: Low
+        medium: Medium
+        high: High

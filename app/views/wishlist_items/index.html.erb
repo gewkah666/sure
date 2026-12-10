@@ -1,0 +1,47 @@
+<div class="space-y-6 pb-6 lg:pb-12">
+  <header class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <div class="flex items-center gap-2">
+        <h1 class="text-2xl font-semibold text-primary"><%= t(".title") %></h1>
+        <%= render DS::Pill.new(label: t("shared.preview"), size: :md) %>
+      </div>
+      <p class="text-sm text-secondary mt-1"><%= t(".subtitle") %></p>
+      <p class="text-xs text-subdued mt-1"><%= t(".not_an_asset") %></p>
+    </div>
+
+    <% unless Current.user.guest? %>
+      <%= render DS::Link.new(
+        text: t(".new_item"),
+        href: new_wishlist_item_path,
+        variant: "primary",
+        icon: "plus"
+      ) %>
+    <% end %>
+  </header>
+
+  <% if @items.empty? %>
+    <%= render DS::EmptyState.new(icon: "heart", title: t(".empty.title"), description: t(".empty.description")) do |empty| %>
+      <% unless Current.user.guest? %>
+        <% empty.with_action do %>
+          <%= render DS::Link.new(text: t(".new_item"), href: new_wishlist_item_path, variant: "primary", icon: "plus") %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <% @items_by_status.each do |status, items| %>
+      <% next if items.empty? %>
+      <section class="space-y-2">
+        <h2 class="text-sm font-medium text-secondary">
+          <%= WishlistItem.status_label_for(status) %>
+          <span class="text-subdued tabular-nums">(<%= items.size %>)</span>
+        </h2>
+
+        <div class="grid grid-cols-1 @3xl:grid-cols-2 gap-3">
+          <% items.each do |item| %>
+            <%= render "wishlist_items/card", item: item %>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+  <% end %>
+</div>

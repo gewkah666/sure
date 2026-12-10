@@ -1,0 +1,119 @@
+<%# locals: (item:, url:, method:) %>
+
+<%= styled_form_with model: item,
+                     url: url,
+                     method: method,
+                     class: "space-y-5",
+                     data: { controller: "other-asset-category",
+                             "other-asset-category-selected-value": item.subtype } do |form| %>
+  <% if item.errors.any? %>
+    <%= render DS::Alert.new(variant: "error", message: item.errors.full_messages.to_sentence) %>
+  <% end %>
+
+  <section class="space-y-2">
+    <h2 class="text-sm font-medium text-primary"><%= t(".identity_heading") %></h2>
+    <p class="text-xs text-secondary"><%= t(".identity_hint") %></p>
+
+    <%= form.select :subtype,
+                    grouped_options_for_select(OtherAsset.subtypes_grouped_for_select, item.subtype),
+                    { label: t(".category"), prompt: t("other_assets.form.subtype_prompt"), include_blank: t("other_assets.form.subtype_none") },
+                    { data: { action: "change->other-asset-category#change" } } %>
+
+    <div class="flex items-center gap-2">
+      <%= form.text_field :brand, label: t(".brand"), placeholder: t("other_assets.form.brand_placeholder") %>
+      <%= form.text_field :model, label: t(".model"), placeholder: t("other_assets.form.model_placeholder") %>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <%= form.text_field :specs, label: t(".specs"), placeholder: t("other_assets.form.specs_placeholder") %>
+      <%= form.select :condition,
+                      OtherAsset.condition_options_for_select,
+                      { label: t(".condition"), include_blank: t("other_assets.form.condition_none") } %>
+    </div>
+
+    <%= form.text_field :serial_number,
+                        label: t(".serial_number"),
+                        placeholder: t("other_assets.form.serial_number_placeholder") %>
+
+    <% OtherAsset::METADATA_KEYS.each do |category, keys| %>
+      <% next if keys.empty? %>
+      <div class="space-y-2 <%= class_names("hidden" => item.subtype != category) %>"
+           data-other-asset-category-target="fields"
+           data-category="<%= category %>">
+        <p class="text-xs text-secondary"><%= t("other_assets.form.metadata_heading") %></p>
+        <div class="flex flex-wrap items-center gap-2">
+          <% keys.each do |key| %>
+            <% field_id = "wishlist_item_item_metadata_#{category}_#{key}" %>
+            <div class="form-field">
+              <div class="form-field__body">
+                <label class="form-field__label" for="<%= field_id %>"><%= OtherAsset.metadata_label_for(key) %></label>
+                <%= tag.input type: "text",
+                              id: field_id,
+                              name: "wishlist_item[item_metadata][#{key}]",
+                              value: item.item_metadata&.dig(key),
+                              class: "form-field__input",
+                              disabled: item.subtype != category %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </section>
+
+  <%= render "shared/ruler" %>
+
+  <section class="space-y-2">
+    <h2 class="text-sm font-medium text-primary"><%= t(".plan_heading") %></h2>
+
+    <%= form.select :intent,
+                    WishlistItem.intent_options_for_select,
+                    { label: t(".intent"), prompt: t(".intent_prompt") } %>
+    <p class="text-xs text-secondary"><%= t(".intent_hint") %></p>
+
+    <%= form.collection_select :replacement_account_id,
+                               @replacement_accounts,
+                               :id, :name,
+                               { label: t(".replacement_item"), include_blank: t(".replacement_none") } %>
+    <p class="text-xs text-secondary"><%= t(".replacement_hint") %></p>
+
+    <%= form.money_field :target_price,
+                         label: t(".target_price"),
+                         currency_value_override: WishlistItem::CURRENCY,
+                         hide_currency: true %>
+    <p class="text-xs text-secondary"><%= t(".target_price_hint") %></p>
+
+    <%= form.number_field :cooling_off_days,
+                          label: t(".cooling_off_days"),
+                          min: 0,
+                          max: 365,
+                          step: 1 %>
+
+    <%= form.collection_select :goal_id,
+                               @goals,
+                               :id, :name,
+                               { label: t(".goal"), include_blank: t(".goal_none") } %>
+    <p class="text-xs text-secondary"><%= t(".goal_hint") %></p>
+  </section>
+
+  <%= render "shared/ruler" %>
+
+  <section class="space-y-2">
+    <h2 class="text-sm font-medium text-primary"><%= t(".quotes_heading") %></h2>
+    <p class="text-xs text-secondary"><%= t(".quotes_hint") %></p>
+
+    <%= form.hidden_field :quote_provider, value: WishlistItem::PROVIDERS.first %>
+    <label class="flex items-center gap-3 text-sm text-primary">
+      <%= form.check_box :auto_quote_enabled, class: "checkbox" %>
+      <span><%= t(".auto_quote_enabled") %></span>
+    </label>
+
+    <%= form.number_field :quote_interval_days,
+                          label: t(".quote_interval_days"),
+                          min: 1,
+                          max: 90,
+                          step: 1 %>
+  </section>
+
+  <%= form.submit t(".submit") %>
+<% end %>

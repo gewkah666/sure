@@ -34,6 +34,7 @@ class Assistant::Function::RecordWishlistQuoteTest < ActiveSupport::TestCase
     quote = WishlistQuote.find(result[:quote_id])
     assert_equal "Xianyu", quote.samples.first["platform"]
     assert_equal 4_200.to_d, quote.price
+    assert_equal "Same model, excellent condition or better", quote.sampling_note
   end
 
   test "refuses a quote with no complete listing" do
@@ -99,7 +100,8 @@ class Assistant::Function::RecordWishlistQuoteTest < ActiveSupport::TestCase
             "url" => "https://example.com/listing/sarb033"
           }
         ],
-        "confidence" => "medium"
+        "confidence" => "medium",
+        "sampling_note" => "Same model, excellent condition or better"
       }.merge(overrides.transform_keys(&:to_s))
     end
 end

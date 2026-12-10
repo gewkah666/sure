@@ -78,6 +78,10 @@ class Assistant::Function::RecordWishlistQuote < Assistant::Function
         price_high: {
           type: "number",
           description: "Optional high end of the CNY range."
+        },
+        sampling_note: {
+          type: "string",
+          description: "Optional short note on how the listings were selected, such as the platform and condition filter."
         }
       }
     )
@@ -109,7 +113,8 @@ class Assistant::Function::RecordWishlistQuote < Assistant::Function
       confidence: used_price_confidence(params["confidence"]),
       samples: samples.map(&:as_stored),
       observed_on: observed_on,
-      source: citation.to_s
+      source: citation.to_s,
+      sampling_note: params["sampling_note"].to_s.strip.truncate(2000).presence
     )
 
     {

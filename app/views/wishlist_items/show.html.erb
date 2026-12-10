@@ -1,0 +1,181 @@
+<div class="space-y-6 pb-6 lg:pb-12">
+  <header class="flex flex-wrap items-start justify-between gap-3">
+    <div class="min-w-0">
+      <div class="flex flex-wrap items-center gap-2">
+        <h1 class="text-2xl font-semibold text-primary break-words"><%= wishlist_item_name(@item) %></h1>
+        <%= render DS::Pill.new(label: WishlistItem.status_label_for(@item.status), tone: :neutral, marker: false, size: :md) %>
+        <%= render DS::Pill.new(label: t("shared.preview"), size: :md) %>
+      </div>
+      <p class="text-sm text-secondary mt-1">
+        <%= t(".added_by_on", name: @item.user&.display_name || t("wishlist_items.index.unknown_user"), date: format_date(@item.created_at)) %>
+      </p>
+    </div>
+
+    <% unless Current.user.guest? %>
+      <div class="flex flex-wrap items-center gap-2">
+        <%= render DS::Link.new(
+          text: t(".edit"),
+          href: edit_wishlist_item_path(@item),
+          variant: "outline",
+          icon: "pencil"
+        ) %>
+
+        <% if @item.observing? %>
+          <%= render DS::Button.new(
+            text: t(".pause"),
+            href: pause_wishlist_item_path(@item),
+            variant: "outline",
+            icon: "pause",
+            method: :patch
+          ) %>
+        <% elsif @item.paused? %>
+          <%= render DS::Button.new(
+            text: t(".resume"),
+            href: resume_wishlist_item_path(@item),
+            variant: "outline",
+            icon: "play",
+            method: :patch
+          ) %>
+        <% end %>
+
+        <% if @item.observing? || @item.paused? %>
+          <%= render DS::Button.new(
+            text: t(".abandon"),
+            href: abandon_wishlist_item_path(@item),
+            variant: "outline",
+            icon: "archive",
+            method: :patch,
+            confirm: t(".abandon_confirm")
+          ) %>
+        <% end %>
+      </div>
+    <% end %>
+  </header>
+
+  <%= render DS::Note.new do %>
+    <%= t(".scope_note") %>
+  <% end %>
+
+  <section>
+    <h2 class="text-sm font-medium text-primary mb-2"><%= t(".identity_heading") %></h2>
+    <div class="grid grid-cols-2 @3xl:grid-cols-4 gap-2">
+      <%= summary_card title: t(".category") do %>
+        <%= OtherAsset.long_subtype_label_for(@item.subtype) || t("wishlist_items.index.uncategorized") %>
+      <% end %>
+
+      <%= summary_card title: t(".brand_model") do %>
+        <%= [ @item.brand, @item.model ].compact_blank.join(" ").presence || t("other_assets.tabs.overview.unknown") %>
+      <% end %>
+
+      <%= summary_card title: t(".specs") do %>
+        <%= @item.specs.presence || t("other_assets.tabs.overview.unknown") %>
+      <% end %>
+
+      <%= summary_card title: t(".condition") do %>
+        <%= @item.condition.present? ? OtherAsset.condition_label_for(@item.condition) : t("other_assets.tabs.overview.unknown") %>
+      <% end %>
+    </div>
+
+    <% if @item.metadata_keys.any? && @item.item_metadata.present? %>
+      <div class="grid grid-cols-2 @3xl:grid-cols-4 gap-2 mt-2">
+        <% @item.metadata_keys.each do |key| %>
+          <% value = @item.item_metadata[key] %>
+          <% next if value.blank? %>
+          <%= summary_card title: OtherAsset.metadata_label_for(key) do %>
+            <%= value %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  </section>
+
+  <section>
+    <h2 class="text-sm font-medium text-primary mb-2"><%= t(".plan_heading") %></h2>
+    <div class="grid grid-cols-2 @3xl:grid-cols-4 gap-2">
+      <%= summary_card title: t(".intent") do %>
+        <%= WishlistItem.intent_label_for(@item.intent) %>
+      <% end %>
+
+      <%= summary_card title: t(".target_price") do %>
+        <%= @item.target_price_money&.format || t("wishlist_items.index.no_target") %>
+      <% end %>
+
+      <%= summary_card title: t(".cooling_off") do %>
+        <% if @item.cooling_off_ends_on && @item.cooling_off_active? %>
+          <%= t(".cooling_off_active", date: format_date(@item.cooling_off_ends_on), days: @item.days_observed) %>
+        <% else %>
+          <%= t(".cooling_off_done", days: @item.cooling_off_days) %>
+        <% end %>
+      <% end %>
+
+      <%= summary_card title: t(".auto_quote") do %>
+        <%= @item.auto_quote_enabled? ? t(".auto_quote_on", days: @item.quote_interval_days) : t(".auto_quote_off") %>
+      <% end %>
+    </div>
+
+    <% if @item.replacement_account %>
+      <div class="mt-2">
+        <%= summary_card title: t(".replacement_item") do %>
+          <%= link_to @item.replacement_account.name, account_path(@item.replacement_account), class: "text-link underline underline-offset-2" %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if @item.goal %>
+      <div class="mt-2 grid grid-cols-1 @3xl:grid-cols-2 gap-2">
+        <%= summary_card title: t(".goal") do %>
+          <%= link_to @item.goal.name, goal_path(@item.goal), class: "text-link underline underline-offset-2" %>
+        <% end %>
+
+        <%= summary_card title: t(".goal_shortfall") do %>
+          <%= @item.goal_shortfall_money&.format || t(".goal_shortfall_unknown") %>
+        <% end %>
+      </div>
+      <p class="text-xs text-secondary mt-1"><%= t(".goal_hint") %></p>
+    <% end %>
+  </section>
+
+  <section>
+    <div class="flex items-center justify-between gap-2 mb-2">
+      <h2 class="text-sm font-medium text-primary"><%= t(".quote_history") %></h2>
+      <% if @item.quote_last_synced_on %>
+        <p class="text-xs text-secondary"><%= t(".last_quote", date: format_date(@item.quote_last_synced_on)) %></p>
+      <% end %>
+    </div>
+
+    <% if @quotes.any? %>
+      <%= render DS::Table.new(rows: @quotes, label: t(".quote_history")) do |table| %>
+        <% table.with_column(t(".quotes.observed_on")) { |quote| format_date(quote.observed_on) } %>
+        <% table.with_column(t(".quotes.price"), numeric: true) do |quote| %>
+          <span class="privacy-sensitive"><%= Money.new(quote.price, WishlistItem::CURRENCY).format %></span>
+        <% end %>
+        <% table.with_column(t(".quotes.range")) do |quote| %>
+          <% if quote.price_low.present? || quote.price_high.present? %>
+            <%= Money.new(quote.price_low || quote.price_high, WishlistItem::CURRENCY).format %> –
+            <%= Money.new(quote.price_high || quote.price_low, WishlistItem::CURRENCY).format %>
+          <% else %>
+            <span class="text-secondary">—</span>
+          <% end %>
+        <% end %>
+        <% table.with_column(t(".quotes.confidence")) do |quote| %>
+          <%= quote.confidence ? t(".confidence.#{quote.confidence}") : "—" %>
+        <% end %>
+        <% table.with_column(t(".quotes.sampling_note")) do |quote| %>
+          <%= quote.sampling_note.presence || "—" %>
+        <% end %>
+        <% table.with_column(t(".quotes.samples")) do |quote| %>
+          <% Array(quote.samples).each do |sample| %>
+            <p class="text-xs text-secondary">
+              <%= [ sample["platform"], sample["title"], Money.new(sample["price"].to_d, WishlistItem::CURRENCY).format, sample["observed_on"] ].compact_blank.join(" · ") %>
+            </p>
+            <% if sample["url"].present? %>
+              <%= render DS::Link.new(text: t(".open_listing"), href: sample["url"], variant: "default", target: "_blank") %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% else %>
+      <p class="text-sm text-secondary"><%= t(".no_quotes") %></p>
+    <% end %>
+  </section>
+</div>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -3314,10 +3314,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_150000) do
     t.string "subtype"
     t.datetime "updated_at", null: false
     t.uuid "user_id"
+    t.string "intent", default: "want", null: false
+    t.decimal "target_price", precision: 19, scale: 4
+    t.integer "cooling_off_days", default: 30, null: false
+    t.boolean "auto_quote_enabled", default: false, null: false
+    t.string "quote_provider"
+    t.integer "quote_interval_days", default: 7, null: false
+    t.date "quote_last_synced_on"
+    t.string "quote_last_error"
+    t.uuid "replacement_account_id"
+    t.uuid "goal_id"
     t.index ["family_id", "status"], name: "index_wishlist_items_on_family_id_and_status"
     t.index ["family_id"], name: "index_wishlist_items_on_family_id"
+    t.index ["goal_id"], name: "index_wishlist_items_on_goal_id"
+    t.index ["replacement_account_id"], name: "index_wishlist_items_on_replacement_account_id"
     t.index ["user_id"], name: "index_wishlist_items_on_user_id"
+    t.check_constraint "cooling_off_days >= 0 AND cooling_off_days <= 365", name: "wishlist_items_cooling_off_days_check"
+    t.check_constraint "intent::text = ANY (ARRAY['need'::character varying, 'want'::character varying, 'replace'::character varying]::text[])", name: "wishlist_items_intent_check"
+    t.check_constraint "quote_interval_days >= 1 AND quote_interval_days <= 90", name: "wishlist_items_quote_interval_days_check"
     t.check_constraint "status IN ('observing', 'paused', 'purchased', 'abandoned')", name: "wishlist_items_status_check"
+    t.check_constraint "target_price IS NULL OR target_price > 0::numeric", name: "wishlist_items_target_price_positive"
   end
 
   create_table "wishlist_quotes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -3331,6 +3347,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_150000) do
     t.text "source", null: false
     t.datetime "updated_at", null: false
     t.uuid "wishlist_item_id", null: false
+    t.text "sampling_note"
     t.index ["wishlist_item_id", "observed_on"], name: "index_wishlist_quotes_on_wishlist_item_id_and_observed_on"
     t.index ["wishlist_item_id"], name: "index_wishlist_quotes_on_wishlist_item_id"
     t.check_constraint "price > 0", name: "wishlist_quotes_price_positive"
@@ -3560,7 +3577,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_150000) do
   add_foreign_key "weekly_cleanup_runs", "users", on_delete: :cascade
   add_foreign_key "wise_accounts", "wise_items", on_delete: :cascade
   add_foreign_key "wise_items", "families"
+  add_foreign_key "wishlist_items", "accounts", column: "replacement_account_id", on_delete: :nullify
   add_foreign_key "wishlist_items", "families"
+  add_foreign_key "wishlist_items", "goals", on_delete: :nullify
   add_foreign_key "wishlist_items", "users", on_delete: :nullify
   add_foreign_key "wishlist_quotes", "wishlist_items", on_delete: :cascade
 end
