@@ -1,0 +1,15 @@
+---
+en:
+  activerecord:
+    errors:
+      models:
+        wishlist_item:
+          attributes:
+            replacement_account:
+              blank: must be selected when the intent is to replace an item
+              not_allowed: can only be set when the intent is to replace an item
+              invalid: must be a held Other Asset in this family
+            goal:
+              invalid: must be a savings goal in this family
+            quote_provider:
+              blank: must be selected when automatic quoting is on

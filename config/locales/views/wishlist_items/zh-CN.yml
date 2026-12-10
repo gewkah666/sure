@@ -1,0 +1,120 @@
+---
+zh-CN:
+  wishlist_items:
+    intents:
+      need: 需要
+      want: 想要
+      replace: 替换已有物品
+    statuses:
+      observing: 观察中
+      paused: 暂停
+      purchased: 已购买
+      abandoned: 已放弃
+    index:
+      title: 愿望单
+      subtitle: 记录家里可能想买的东西，用中国大陆二手价观察价格。
+      not_an_asset: 愿望单不是账户，不计入净资产、预算或资产负债表。
+      new_item: 添加愿望
+      empty:
+        title: 愿望单还是空的
+        description: 添加一件正在考虑的东西，并记录中国大陆的二手报价。放弃只会改变状态。
+      uncategorized: 未分类
+      untitled: 未命名愿望
+      unknown_user: 家人
+      added_by: 由 %{name} 添加
+      target_price: 心理价上限
+      no_target: 未设置
+      latest_quote: 最近报价
+      no_quote: 暂无报价
+      cooling_off_until: "冷静期至 %{date}"
+      auto_quote_on: "每 %{days} 天查价"
+    new:
+      title: 新建愿望
+      heading: 添加愿望
+      subtitle: 记录想买什么和愿意支付的价格。它不会影响任何账户。
+    edit:
+      title: 编辑愿望
+      heading: 编辑愿望
+      subtitle: 修改物品、心理价上限或查价计划。
+    form:
+      identity_heading: 物品身份
+      identity_hint: 与已持有的其他物品使用相同的身份字段。
+      category: 品类
+      brand: 品牌
+      model: 型号
+      specs: 规格
+      condition: 成色
+      serial_number: 序列号
+      plan_heading: 这件愿望的用途
+      intent: 意图
+      intent_prompt: 选择意图
+      intent_hint: 选择「替换已有物品」并指向它要替换的那件持有物品。
+      replacement_item: 被替换的物品
+      replacement_none: 不是替换
+      replacement_hint: 只能指向家里已经持有的一件其他物品。
+      target_price: 心理价上限（人民币）
+      target_price_hint: 可空。留空则跳过价位比较。
+      cooling_off_days: 冷静期天数
+      goal: 关联储蓄目标
+      goal_none: 不关联
+      goal_hint: 只展示还要再攒多少，不改变目标、进度或 pledged 金额。
+      quotes_heading: 价格追踪
+      quotes_hint: 只支持中国大陆与人民币。自动报价只保存报价历史，不产生估值。
+      auto_quote_enabled: 定时查询二手价
+      quote_interval_days: 查价间隔天数
+      submit: 保存愿望
+    create:
+      success: 愿望已添加。
+    update:
+      success: 愿望已更新。
+    pause:
+      success: 愿望已暂停。
+      not_allowed: 只有观察中的愿望可以暂停。
+    resume:
+      success: 愿望已恢复观察。
+      not_allowed: 只有暂停的愿望可以恢复。
+    abandon:
+      success: 愿望已放弃，没有创建账户。
+      not_allowed: 只有观察中或暂停的愿望可以放弃。
+    show:
+      added_by_on: "%{name} 于 %{date} 添加"
+      edit: 编辑
+      pause: 暂停
+      resume: 恢复
+      abandon: 放弃
+      abandon_confirm: 放弃这个愿望？只会改变状态。
+      scope_note: 愿望不计入净资产、预算或资产负债表。只有购买后才生成持有的其他物品。
+      identity_heading: 身份
+      category: 品类
+      brand_model: 品牌与型号
+      specs: 规格
+      condition: 成色
+      plan_heading: 计划
+      intent: 意图
+      target_price: 心理价上限
+      cooling_off: 冷静期
+      cooling_off_active: "至 %{date}（已观察 %{days} 天）"
+      cooling_off_done: "已过 %{days} 天"
+      auto_quote: 二手报价
+      auto_quote_on: "每 %{days} 天"
+      auto_quote_off: 关闭
+      replacement_item: 替换
+      goal: 储蓄目标
+      goal_shortfall: 还差
+      goal_shortfall_unknown: 无法比较
+      goal_hint: 目标自身的进度和 pledged 金额都不变。
+      quote_history: 报价历史
+      last_quote: "最近一次成功查价 %{date}"
+      no_quotes: 还没有报价记录。
+      open_listing: 打开链接
+      quotes:
+        observed_on: 日期
+        price: 价格
+        range: 区间
+        confidence: 置信度
+        sampling_note: 取样说明
+        samples: 样本
+      confidence:
+        low: 低
+        medium: 中
+        high: 高

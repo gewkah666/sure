@@ -1,0 +1,11 @@
+<div class="max-w-2xl mx-auto py-8 px-4">
+  <header class="mb-6">
+    <div class="flex items-center gap-2">
+      <h1 class="text-xl font-medium text-primary"><%= t(".heading") %></h1>
+      <%= render DS::Pill.new(label: t("shared.preview")) %>
+    </div>
+    <p class="text-sm text-secondary mt-1"><%= t(".subtitle") %></p>
+  </header>
+
+  <%= render "form", item: @item, url: wishlist_items_path, method: :post %>
+</div>

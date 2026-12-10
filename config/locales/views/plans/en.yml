@@ -16,6 +16,16 @@ en:
       view_budget: View full budget
       empty_body: Set a monthly spending target and per-category limits to see how this month is tracking.
       set_up: Set up this month's budget
+    wishlist_card:
+      title: Wishlist
+      subtitle: Things you might buy, watched with mainland China second-hand prices. Not part of net worth.
+      open: Open wishlist
+      empty: Nothing on the wishlist yet.
+      target_only: "target %{price}"
+      no_price: No price yet
+      more:
+        one: 1 more observing item
+        other: "%{count} more observing items"
     goals_card:
       title: Your goals
       currency_warning:

@@ -16,6 +16,16 @@ zh-CN:
       view_budget: 查看完整预算
       empty_body: 设定每月支出目标和各分类限额，以追踪本月收支进度。
       set_up: 设定本月预算
+    wishlist_card:
+      title: 愿望单
+      subtitle: 用中国大陆二手价观察可能想买的东西。不计入净资产。
+      open: 打开愿望单
+      empty: 愿望单还是空的。
+      target_only: "心理价 %{price}"
+      no_price: 暂无价格
+      more:
+        one: 还有 1 件观察中的物品
+        other: "还有 %{count} 件观察中的物品"
     goals_card:
       title: 您的目标
       currency_warning:

@@ -1,0 +1,15 @@
+---
+zh-CN:
+  activerecord:
+    errors:
+      models:
+        wishlist_item:
+          attributes:
+            replacement_account:
+              blank: 意图为替换时必须选择被替换的物品
+              not_allowed: 只有意图为替换时才能设置被替换物品
+              invalid: 必须是本家庭已持有的一件其他物品
+            goal:
+              invalid: 必须是本家庭的储蓄目标
+            quote_provider:
+              blank: 开启自动查价时必须选择查价来源

@@ -1,0 +1,42 @@
+<%# locals: (items:) %>
+
+<section class="rounded-xl bg-container shadow-border-xs p-5">
+  <div class="flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2">
+      <h2 class="text-lg font-medium text-primary"><%= t(".title") %></h2>
+      <%= render DS::Pill.new(label: t("shared.preview")) %>
+    </div>
+    <%= render DS::Link.new(text: t(".open"), href: wishlist_items_path, variant: "default") %>
+  </div>
+
+  <p class="text-sm text-secondary mt-1"><%= t(".subtitle") %></p>
+
+  <% if items.empty? %>
+    <p class="text-sm text-secondary mt-4"><%= t(".empty") %></p>
+  <% else %>
+    <ul class="mt-4 divide-y divide-subdued">
+      <% items.first(3).each do |item| %>
+        <li class="flex items-center justify-between gap-3 py-2">
+          <div class="min-w-0">
+            <%= link_to wishlist_item_name(item), wishlist_item_path(item), class: "text-sm text-primary hover:underline" %>
+            <p class="text-xs text-secondary">
+              <%= OtherAsset.long_subtype_label_for(item.subtype) || t("wishlist_items.index.uncategorized") %>
+            </p>
+          </div>
+          <p class="text-sm text-primary tabular-nums shrink-0 privacy-sensitive">
+            <% if (quote = item.latest_quote) %>
+              <%= Money.new(quote.price, WishlistItem::CURRENCY).format %>
+            <% elsif item.target_price.present? %>
+              <%= t(".target_only", price: item.target_price_money.format) %>
+            <% else %>
+              <%= t(".no_price") %>
+            <% end %>
+          </p>
+        </li>
+      <% end %>
+    </ul>
+    <% if items.size > 3 %>
+      <p class="text-xs text-secondary mt-2"><%= t(".more", count: items.size - 3) %></p>
+    <% end %>
+  <% end %>
+</section>
