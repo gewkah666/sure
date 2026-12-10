@@ -818,6 +818,8 @@ Rails.application.routes.draw do
       patch :pause
       patch :resume
       patch :abandon
+      get :purchase
+      post :purchase, action: :complete_purchase
     end
   end
 

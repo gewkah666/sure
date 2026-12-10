@@ -1,0 +1,45 @@
+<div class="max-w-xl mx-auto py-8 px-4">
+  <header class="mb-6">
+    <div class="flex items-center gap-2">
+      <h1 class="text-xl font-medium text-primary"><%= t(".heading") %></h1>
+      <%= render DS::Pill.new(label: t("shared.preview")) %>
+    </div>
+    <p class="text-sm text-secondary mt-1"><%= t(".subtitle", name: @item.display_name) %></p>
+  </header>
+
+  <% if @latest_quote %>
+    <div class="rounded-xl bg-container shadow-border-xs p-4 mb-4 space-y-1">
+      <p class="text-xs text-secondary"><%= t(".latest_quote") %></p>
+      <p class="text-lg font-medium text-primary tabular-nums">
+        <%= Money.new(@latest_quote.price, WishlistItem::CURRENCY).format %>
+        <span class="text-sm font-normal text-secondary">· <%= format_date(@latest_quote.observed_on) %></span>
+      </p>
+      <p class="text-xs text-secondary"><%= t(".latest_quote_hint") %></p>
+    </div>
+  <% else %>
+    <%= render DS::Alert.new(variant: "info", message: t(".no_quote")) %>
+  <% end %>
+
+  <%= styled_form_with url: purchase_wishlist_item_path(@item),
+                       method: :post,
+                       scope: :purchase,
+                       class: "space-y-4" do |form| %>
+    <%= form.money_field :paid_amount,
+                         label: t(".paid_amount"),
+                         currency_value_override: WishlistItem::CURRENCY,
+                         hide_currency: true,
+                         placeholder: t(".paid_amount_placeholder") %>
+    <p class="text-xs text-secondary"><%= t(".paid_amount_hint") %></p>
+
+    <%= form.date_field :purchased_on,
+                        label: t(".purchased_on"),
+                        value: Date.current,
+                        max: Date.current %>
+
+    <%= form.submit t(".submit") %>
+  <% end %>
+
+  <div class="mt-6">
+    <%= render DS::Link.new(text: t(".back"), href: wishlist_item_path(@item), variant: "ghost") %>
+  </div>
+</div>

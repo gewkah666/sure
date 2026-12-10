@@ -13,6 +13,15 @@
 
     <% unless Current.user.guest? %>
       <div class="flex flex-wrap items-center gap-2">
+        <% if @item.purchasable? %>
+          <%= render DS::Link.new(
+            text: t(".mark_purchased"),
+            href: purchase_wishlist_item_path(@item),
+            variant: "primary",
+            icon: "shopping-bag"
+          ) %>
+        <% end %>
+
         <%= render DS::Link.new(
           text: t(".edit"),
           href: edit_wishlist_item_path(@item),
@@ -117,6 +126,14 @@
       <div class="mt-2">
         <%= summary_card title: t(".replacement_item") do %>
           <%= link_to @item.replacement_account.name, account_path(@item.replacement_account), class: "text-link underline underline-offset-2" %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if @item.purchased_account %>
+      <div class="mt-2">
+        <%= summary_card title: t(".purchased_item") do %>
+          <%= link_to @item.purchased_account.name, account_path(@item.purchased_account), class: "text-link underline underline-offset-2" %>
         <% end %>
       </div>
     <% end %>
