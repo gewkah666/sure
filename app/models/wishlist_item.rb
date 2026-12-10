@@ -69,6 +69,75 @@ class WishlistItem < ApplicationRecord
     OtherAsset.metadata_keys_for(subtype)
   end
 
+  # A held Other Asset with the same category and brand, used by the advice
+  # rules to say "you already own one of these".
+  def held_overlap_account
+    return if subtype.blank? || brand.blank?
+
+    family.accounts
+          .where(accountable_type: "OtherAsset", status: "active")
+          .includes(:accountable)
+          .find { |account| same_item?(account.accountable) }
+  end
+
+  # Identity sent to the model for a wishlist price lookup.
+  def used_price_prompt_item
+    {
+      id: id.to_s,
+      category: subtype.to_s,
+      brand: brand.to_s,
+      model: model.to_s,
+      specs: specs.to_s,
+      condition: condition.to_s,
+      details: item_metadata.to_h.map { |key, value| "#{key}: #{value}" }.join(", ")
+    }
+  end
+
+  # Stores one successful lookup and the advice decided by WishlistItem::Advice.
+  # The quote is a price history row; it never creates a valuation or touches a
+  # balance.
+  def apply_wishlist_quote!(quote, advice)
+    transaction do
+      quotes.create!(
+        price: quote.price.to_d,
+        price_low: optional_amount(quote.low),
+        price_high: optional_amount(quote.high),
+        confidence: %w[low medium high].include?(quote.confidence) ? quote.confidence : nil,
+        samples: quote.samples.map(&:as_stored),
+        observed_on: Date.current,
+        source: quote_source(quote),
+        explanation: WishlistItem::Advice.note_allowed?(quote.note),
+        conclusion: advice.conclusion,
+        days_observed: advice.days_observed,
+        price_to_surplus_ratio: advice.price_to_surplus_ratio,
+        goal_delay_days: advice.goal_delay_days
+      )
+      update!(quote_last_synced_on: Date.current, quote_last_error: nil)
+    end
+    true
+  end
+
+  def quote_failure_message
+    return if quote_last_error.blank?
+    return I18n.t("wishlist_items.show.errors.#{quote_last_error}", default: quote_last_error) if Provider::UsedPriceConcept::FAILURE_CODES.include?(quote_last_error)
+
+    quote_last_error
+  end
+
+  def record_quote_failure!(code, message: nil, source: self.class.name)
+    stored = code.to_s == "request_failed" && message.present? ? message.truncate(300) : code.to_s.truncate(300)
+    update!(quote_last_error: stored)
+    DebugLogEntry.capture(
+      category: "provider_sync_error",
+      level: "error",
+      message: message.presence || "Wishlist quote lookup failed: #{code}",
+      source:,
+      provider_key: quote_provider,
+      family_id:,
+      metadata: { wishlist_item_id: id, code: code.to_s }
+    )
+  end
+
   def display_name
     [ brand, model ].compact_blank.join(" ").presence ||
       OtherAsset.long_subtype_label_for(subtype) ||
@@ -122,6 +191,24 @@ class WishlistItem < ApplicationRecord
   end
 
   private
+    def same_item?(asset)
+      asset.respond_to?(:subtype) &&
+        asset.subtype.to_s == subtype.to_s &&
+        asset.brand.to_s.strip.casecmp?(brand.to_s.strip)
+    end
+
+    def optional_amount(value)
+      return if value.nil?
+
+      decimal = value.to_d
+      decimal.positive? ? decimal : nil
+    end
+
+    def quote_source(quote)
+      sample = quote.samples.first
+      "estimated: #{sample.platform} #{sample.title.to_s.truncate(60)}, #{sample.observed_on.iso8601} (grade: B)"
+    end
+
     def replacement_is_a_held_item
       if intent == "replace"
         errors.add(:replacement_account, :blank) if replacement_account.blank?

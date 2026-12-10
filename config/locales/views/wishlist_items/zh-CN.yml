@@ -107,14 +107,46 @@ zh-CN:
       last_quote: "最近一次成功查价 %{date}"
       no_quotes: 还没有报价记录。
       open_listing: 打开链接
+      guidance_heading: 最新报价的指导意见
+      model_note: "取样说明：%{note}"
       quotes:
         observed_on: 日期
         price: 价格
         range: 区间
         confidence: 置信度
+        conclusion: 指导
         sampling_note: 取样说明
         samples: 样本
       confidence:
         low: 低
         medium: 中
         high: 高
+      errors:
+        insufficient_sample: 没有找到可核对的样本，因此不保存报价，也不给结论。
+        model_mismatch: 样本不是这件物品，因此不保存报价，也不给结论。
+        not_configured: 未配置二手价查询。
+        currency_mismatch: 愿望单只支持人民币报价。
+        outside_mainland: 愿望单只支持中国大陆市场。
+        balance_update_failed: 报价未能保存。
+        no_family_consent: 需要家庭管理员先开启 AI，才能查询价格。
+        capability_missing: 当前模型无法返回结构化报价。
+        user_disabled: 请先开启 AI 再查询价格。
+        request_failed: 查价失败，没有保存报价。
+  wishlist_quotes:
+    conclusions:
+      waiting: 继续等待
+      already_owned: 已经拥有
+      above_target: 再等等
+      falling: 继续观察
+      suitable: 相对合适的价位
+      observing: 已记录价格
+    advice:
+      waiting: "冷静期尚未结束（已观察 %{days} 天），继续等待。"
+      already_owned: "家里已经持有同品类且同品牌的物品，或已指定被替换的物品。"
+      held_value: "持有物品：%{name}，当前估值 %{value}。"
+      above_target: "当前价高于心理价 %{target}，再等等。"
+      falling: "近几周价格持续下降，继续观察。"
+      suitable: "冷静期已过，价格不高于心理价，且近期不再明显下跌。若仍需要，这是相对合适的价位。"
+      surplus_ratio: "该价格约为近期结余的 %{percent}%。"
+      goal_delay: "这笔支出会让储蓄目标「%{goal}」推迟约 %{days} 天。"
+      observing: "没有设置心理价，因此跳过价位比较，只报告价格走势与持有重叠。"

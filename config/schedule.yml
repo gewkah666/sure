@@ -74,6 +74,13 @@ sync_other_asset_valuations:
   queue: "scheduled"
   description: "Refreshes mainland China used prices for Other Assets that opted in"
 
+sync_wishlist_quotes:
+  cron: "45 2 * * *" # daily at 2:45 AM
+  class: "SyncWishlistQuotesJob"
+  active_job: true
+  queue: "scheduled"
+  description: "Records mainland China used prices and advice for watched wishlist items"
+
 clean_data:
   cron: "0 3 * * *" # daily at 3:00 AM
   class: "DataCleanerJob"

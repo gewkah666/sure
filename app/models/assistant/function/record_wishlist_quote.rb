@@ -106,6 +106,9 @@ class Assistant::Function::RecordWishlistQuote < Assistant::Function
     samples, sample_error = complete_used_price_samples(params["samples"])
     return sample_error if sample_error
 
+    advice = WishlistItem::Advice.new(item).call(price: price, observed_on: observed_on)
+    note = WishlistItem::Advice.note_allowed?(params["sampling_note"])
+
     quote = item.quotes.create!(
       price: price,
       price_low: used_price_amount(params["price_low"]),
@@ -114,8 +117,16 @@ class Assistant::Function::RecordWishlistQuote < Assistant::Function
       samples: samples.map(&:as_stored),
       observed_on: observed_on,
       source: citation.to_s,
-      sampling_note: params["sampling_note"].to_s.strip.truncate(2000).presence
+      sampling_note: note,
+      explanation: note,
+      conclusion: advice.conclusion,
+      days_observed: advice.days_observed,
+      price_to_surplus_ratio: advice.price_to_surplus_ratio,
+      goal_delay_days: advice.goal_delay_days
     )
+    if item.quote_last_synced_on.blank? || observed_on > item.quote_last_synced_on
+      item.update!(quote_last_synced_on: observed_on, quote_last_error: nil)
+    end
 
     {
       success: true,
@@ -125,6 +136,7 @@ class Assistant::Function::RecordWishlistQuote < Assistant::Function
       currency: "CNY",
       observed_on: quote.observed_on.iso8601,
       provenance: citation.to_h,
+      conclusion: quote.conclusion,
       message: "Stored a CNY #{quote.price.to_s("F")} wishlist quote. No account balance or valuation was changed."
     }
   rescue Provenance::Citation::InvalidError => e

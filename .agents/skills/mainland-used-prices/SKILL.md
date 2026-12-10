@@ -85,6 +85,8 @@ A document-backed valuation of some other account still uses `record_valuation` 
 
 Use `record_wishlist_quote` for an observing item. Use the same listing and citation rules.
 
+The tool decides the guidance conclusion itself, in this order: cooling-off, an existing holding or replacement item, the target price, the recent trend, then suitability. Its response includes `conclusion`. Do not rewrite that conclusion or turn it into a purchase instruction. Put only factual sample details in `sampling_note`; a note that tells the reader to buy is discarded.
+
 A wishlist quote does not call `set_current_balance` and does not create a valuation. It does not change net worth, an account balance, or a purchase price. Do not call `record_valuation` for a wishlist item.
 
 A guest may read the wishlist and may not store a quote.

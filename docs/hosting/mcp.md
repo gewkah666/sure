@@ -188,7 +188,7 @@ permissions enforced in the web UI.
 | `get_statement_coverage` | Month-by-month statement coverage for an account: `covered`, `missing`, `mismatched`, `ambiguous`, `duplicate`, `not_expected`, each with a reconciliation status |
 | `record_valuation` | Record an account's value on a date, with a required source citation. A mainland China CNY Other Asset used price also requires listing `samples`, is cited as estimated grade B, and is refused without a listing or while that item's scheduled job owns the value |
 | `get_wishlist_items` | Observing wishlist items for mainland China, in CNY. These are not accounts and are not part of net worth |
-| `record_wishlist_quote` | Store a listing-backed CNY quote on an observing wishlist item. Does not call `set_current_balance` and does not create a valuation. Refuses a quote with no complete listing |
+| `record_wishlist_quote` | Store a listing-backed CNY quote on an observing wishlist item, with the program-decided guidance conclusion and an optional sampling note. Does not call `set_current_balance` and does not create a valuation. Refuses a quote with no complete listing |
 | `get_valuations` | List recorded valuations newest first, including the citation stored in each entry's notes; the read pair for `record_valuation` |
 | `get_insights` | Read the proactive insights feed (spending anomalies, cash-flow warnings, subscription audits and more) without marking anything read |
 | `get_bills` | List bills, subscriptions and other recurring obligations with each one's current payment state |

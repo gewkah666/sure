@@ -63,4 +63,10 @@ class Provider::UsedPriceQuoteTest < ActiveSupport::TestCase
 
     assert_equal "No listing for this model", parsed.rejection_code
   end
+
+  test "the model's note is kept with a usable quote" do
+    parsed = quote(note: "Two Xianyu listings in excellent condition")
+
+    assert_equal "Two Xianyu listings in excellent condition", parsed.note
+  end
 end

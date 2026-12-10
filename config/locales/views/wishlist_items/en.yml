@@ -107,14 +107,46 @@ en:
       last_quote: "Last successful lookup %{date}"
       no_quotes: No quotes have been recorded yet.
       open_listing: Open listing
+      guidance_heading: Guidance for the latest quote
+      model_note: "Sample note: %{note}"
       quotes:
         observed_on: Date
         price: Price
         range: Range
         confidence: Confidence
+        conclusion: Guidance
         sampling_note: Sampling note
         samples: Listings
       confidence:
         low: Low
         medium: Medium
         high: High
+      errors:
+        insufficient_sample: No checkable listing was found, so no quote was saved and no guidance was given.
+        model_mismatch: The listings were not for this item, so no quote was saved and no guidance was given.
+        not_configured: The used-price lookup is not configured.
+        currency_mismatch: Wishlist prices are CNY only.
+        outside_mainland: Wishlist prices are mainland China only.
+        balance_update_failed: The quote could not be saved.
+        no_family_consent: A family admin needs to turn AI on before prices can be looked up.
+        capability_missing: The configured model cannot return a structured quote.
+        user_disabled: Turn AI on before looking up prices.
+        request_failed: The lookup failed. No quote was saved.
+  wishlist_quotes:
+    conclusions:
+      waiting: Continue waiting
+      already_owned: Already owned
+      above_target: Wait
+      falling: Keep observing
+      suitable: Relatively suitable price
+      observing: Price recorded
+    advice:
+      waiting: "The cooling-off period is still running (%{days} days observed). Keep waiting."
+      already_owned: "The household already owns this category and brand, or a replacement item is already held."
+      held_value: "Held item: %{name}, current value %{value}."
+      above_target: "The current price is above the target price of %{target}. Wait."
+      falling: "Prices have kept falling over recent weeks. Keep observing."
+      suitable: "The cooling-off period has ended, the price is at or below the target, and it is no longer clearly falling. If you still need it, this is a relatively suitable price."
+      surplus_ratio: "This price is about %{percent}% of the family's recent surplus."
+      goal_delay: "Spending this would delay the goal \"%{goal}\" by about %{days} days."
+      observing: "No target price is set, so there is no price comparison; only the trend and ownership overlap are reported."

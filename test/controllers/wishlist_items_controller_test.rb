@@ -109,6 +109,31 @@ class WishlistItemsControllerTest < ActionDispatch::IntegrationTest
     assert_select "body", text: /Newer note/
   end
 
+  test "the latest quote shows the program conclusion and the model note separately" do
+    enable_preview(@user)
+    @item.update!(created_at: 40.days.ago, target_price: 4_000, goal: goals(:vacation_italy))
+    @item.quotes.create!(
+      price: 3_900,
+      samples: [ { "platform" => "Xianyu", "title" => "Seiko SARB033", "price" => "3900.0", "observed_on" => Date.current.iso8601, "url" => "https://example.test/listing" } ],
+      observed_on: Date.current,
+      source: "estimated: Xianyu, Seiko SARB033, https://example.test/listing, #{Date.current.iso8601} (grade: B)",
+      conclusion: "suitable",
+      explanation: "Two Xianyu listings, excellent condition",
+      days_observed: 40,
+      price_to_surplus_ratio: 0.13,
+      goal_delay_days: 12
+    )
+
+    get wishlist_item_url(@item)
+
+    assert_response :success
+    assert_select "body", text: /#{I18n.t("wishlist_quotes.conclusions.suitable")}/
+    assert_select "body", text: /#{I18n.t("wishlist_quotes.advice.suitable")}/
+    assert_select "body", text: /13%/
+    assert_select "body", text: /12 days/
+    assert_select "body", text: /Two Xianyu listings/
+  end
+
   test "a member can pause, resume and abandon an item" do
     enable_preview(@user)
 

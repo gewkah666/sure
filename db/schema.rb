@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -3348,9 +3348,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_090000) do
     t.datetime "updated_at", null: false
     t.uuid "wishlist_item_id", null: false
     t.text "sampling_note"
+    t.string "conclusion"
+    t.text "explanation"
+    t.integer "days_observed"
+    t.decimal "price_to_surplus_ratio", precision: 8, scale: 4
+    t.integer "goal_delay_days"
     t.index ["wishlist_item_id", "observed_on"], name: "index_wishlist_quotes_on_wishlist_item_id_and_observed_on"
     t.index ["wishlist_item_id"], name: "index_wishlist_quotes_on_wishlist_item_id"
+    t.check_constraint "conclusion IS NULL OR (conclusion::text = ANY (ARRAY['waiting'::character varying, 'already_owned'::character varying, 'above_target'::character varying, 'falling'::character varying, 'suitable'::character varying, 'observing'::character varying]::text[]))", name: "wishlist_quotes_conclusion_check"
+    t.check_constraint "days_observed IS NULL OR days_observed >= 0", name: "wishlist_quotes_days_observed_check"
+    t.check_constraint "goal_delay_days IS NULL OR goal_delay_days >= 0", name: "wishlist_quotes_goal_delay_check"
     t.check_constraint "price > 0", name: "wishlist_quotes_price_positive"
+    t.check_constraint "price_to_surplus_ratio IS NULL OR price_to_surplus_ratio >= 0::numeric", name: "wishlist_quotes_surplus_ratio_check"
   end
 
   add_foreign_key "account_providers", "accounts", on_delete: :cascade
