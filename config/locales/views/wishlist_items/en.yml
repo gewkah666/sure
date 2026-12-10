@@ -79,6 +79,8 @@ en:
     show:
       added_by_on: "Added by %{name} on %{date}"
       edit: Edit
+      mark_purchased: Mark as purchased
+      purchased_item: Held item
       pause: Pause
       resume: Resume
       abandon: Abandon
@@ -132,6 +134,29 @@ en:
         capability_missing: The configured model cannot return a structured quote.
         user_disabled: Turn AI on before looking up prices.
         request_failed: The lookup failed. No quote was saved.
+    purchase:
+      title: Mark as purchased
+      heading: Mark as purchased
+      subtitle: "Close %{name} and create the held Other Asset it became."
+      latest_quote: Latest wishlist quote
+      latest_quote_hint: Leave the amount blank to use this quote as the purchase price. The note on the new item will say where it came from.
+      no_quote: No wishlist quote has been recorded. Enter the amount you paid.
+      paid_amount: Amount paid (CNY)
+      paid_amount_placeholder: Leave blank to use the latest quote
+      paid_amount_hint: Optional. This becomes the new item's purchase price, not its current market value.
+      purchased_on: Purchase date
+      submit: Create held item
+      back: Back to wishlist item
+      already_closed: This wishlist item is already purchased or abandoned.
+      price_source_note: "Purchase price from the wishlist quote observed on %{date} (%{price})."
+      errors:
+        not_purchasable: This wishlist item is already purchased or abandoned.
+        invalid_purchase_date: The purchase date is invalid or in the future.
+        invalid_purchase_price: The amount paid must be a positive number.
+        missing_purchase_price: Enter the amount paid; there is no quote to use instead.
+        purchase_failed: The held item could not be created. Nothing was changed.
+    complete_purchase:
+      success: "Purchase recorded. %{name} is now a held item."
   wishlist_quotes:
     conclusions:
       waiting: Continue waiting

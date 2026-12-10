@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -3324,9 +3324,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_100000) do
     t.string "quote_last_error"
     t.uuid "replacement_account_id"
     t.uuid "goal_id"
+    t.uuid "purchased_account_id"
     t.index ["family_id", "status"], name: "index_wishlist_items_on_family_id_and_status"
     t.index ["family_id"], name: "index_wishlist_items_on_family_id"
     t.index ["goal_id"], name: "index_wishlist_items_on_goal_id"
+    t.index ["purchased_account_id"], name: "index_wishlist_items_on_purchased_account_id"
     t.index ["replacement_account_id"], name: "index_wishlist_items_on_replacement_account_id"
     t.index ["user_id"], name: "index_wishlist_items_on_user_id"
     t.check_constraint "cooling_off_days >= 0 AND cooling_off_days <= 365", name: "wishlist_items_cooling_off_days_check"
@@ -3586,6 +3588,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_100000) do
   add_foreign_key "weekly_cleanup_runs", "users", on_delete: :cascade
   add_foreign_key "wise_accounts", "wise_items", on_delete: :cascade
   add_foreign_key "wise_items", "families"
+  add_foreign_key "wishlist_items", "accounts", column: "purchased_account_id", on_delete: :nullify
   add_foreign_key "wishlist_items", "accounts", column: "replacement_account_id", on_delete: :nullify
   add_foreign_key "wishlist_items", "families"
   add_foreign_key "wishlist_items", "goals", on_delete: :nullify

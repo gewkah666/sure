@@ -1,7 +1,7 @@
 class WishlistItemsController < ApplicationController
   before_action :require_preview_features!
-  before_action :set_item, only: %i[show edit update pause resume abandon]
-  before_action :require_non_guest!, only: %i[new create edit update pause resume abandon]
+  before_action :set_item, only: %i[show edit update pause resume abandon purchase complete_purchase]
+  before_action :require_non_guest!, only: %i[new create edit update pause resume abandon purchase complete_purchase]
 
   def index
     @items = Current.family.wishlist_items
@@ -76,6 +76,36 @@ class WishlistItemsController < ApplicationController
     transition_to("abandon", :abandon!, t(".success"))
   end
 
+  def purchase
+    unless @item.purchasable?
+      redirect_to wishlist_item_path(@item), alert: t(".already_closed")
+      return
+    end
+
+    @latest_quote = @item.latest_quote
+    @breadcrumbs = [
+      [ t("breadcrumbs.home"), root_path ],
+      [ t("wishlist_items.index.title"), wishlist_items_path ],
+      [ @item.display_name, wishlist_item_path(@item) ],
+      [ t("wishlist_items.purchase.title"), nil ]
+    ]
+  end
+
+  def complete_purchase
+    result = WishlistItem::Purchase.new(
+      @item,
+      paid_amount: params.dig(:purchase, :paid_amount),
+      purchased_on: parse_purchase_date(params.dig(:purchase, :purchased_on)),
+      owner: Current.user
+    ).call
+
+    if result.success?
+      redirect_to account_path(result.account), notice: t(".success", name: result.account.name)
+    else
+      redirect_to wishlist_item_path(@item), alert: t("wishlist_items.purchase.errors.#{result.error}")
+    end
+  end
+
   private
     def set_item
       @item = Current.family.wishlist_items.find(params[:id])
@@ -97,6 +127,14 @@ class WishlistItemsController < ApplicationController
       redirect_to wishlist_item_path(@item), notice: notice
     rescue ActiveRecord::RecordInvalid => e
       redirect_to wishlist_item_path(@item), alert: e.record.errors.full_messages.join(", ")
+    end
+
+    def parse_purchase_date(value)
+      return Date.current if value.blank?
+
+      Date.iso8601(value.to_s)
+    rescue Date::Error, ArgumentError
+      nil
     end
 
     def set_form_options

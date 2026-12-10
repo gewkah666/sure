@@ -8,6 +8,7 @@ class WishlistItem < ApplicationRecord
   belongs_to :family
   belongs_to :user, optional: true
   belongs_to :replacement_account, class_name: "Account", optional: true
+  belongs_to :purchased_account, class_name: "Account", optional: true
   belongs_to :goal, optional: true
   has_many :quotes, class_name: "WishlistQuote", dependent: :destroy, inverse_of: :wishlist_item
 
@@ -168,6 +169,10 @@ class WishlistItem < ApplicationRecord
   # valuation, and the item drops out of automatic quoting.
   def abandon!
     update!(status: "abandoned")
+  end
+
+  def purchasable?
+    observing? || paused?
   end
 
   # Due when this item has never been quoted, or the last success is at least

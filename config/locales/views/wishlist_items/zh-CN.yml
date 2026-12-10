@@ -79,6 +79,8 @@ zh-CN:
     show:
       added_by_on: "%{name} 于 %{date} 添加"
       edit: 编辑
+      mark_purchased: 标记为已购买
+      purchased_item: 持有物品
       pause: 暂停
       resume: 恢复
       abandon: 放弃
@@ -132,6 +134,29 @@ zh-CN:
         capability_missing: 当前模型无法返回结构化报价。
         user_disabled: 请先开启 AI 再查询价格。
         request_failed: 查价失败，没有保存报价。
+    purchase:
+      title: 标记为已购买
+      heading: 标记为已购买
+      subtitle: "把「%{name}」结案，并生成对应的持有物品。"
+      latest_quote: 最近一次愿望报价
+      latest_quote_hint: 实付金额留空时，用这条报价作为买入价，并在新物品的备注里标明来源。
+      no_quote: 还没有愿望报价，请填写实付金额。
+      paid_amount: 实付金额（人民币）
+      paid_amount_placeholder: 留空则使用最近报价
+      paid_amount_hint: 可空。它会成为新物品的买入价，而不是当前市值。
+      purchased_on: 购买日期
+      submit: 生成持有物品
+      back: 返回愿望详情
+      already_closed: 这个愿望已经购买或放弃。
+      price_source_note: "买入价来自 %{date} 记录的愿望报价（%{price}）。"
+      errors:
+        not_purchasable: 这个愿望已经购买或放弃。
+        invalid_purchase_date: 购买日期无效或晚于今天。
+        invalid_purchase_price: 实付金额必须是正数。
+        missing_purchase_price: 请填写实付金额；没有可用的最近报价。
+        purchase_failed: 无法生成持有物品，没有做任何修改。
+    complete_purchase:
+      success: "已记录购买，「%{name}」现在是持有物品。"
   wishlist_quotes:
     conclusions:
       waiting: 继续等待

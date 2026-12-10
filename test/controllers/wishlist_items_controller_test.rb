@@ -159,6 +159,67 @@ class WishlistItemsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "abandoned", @item.reload.status
   end
 
+  test "the purchase form shows the latest quote" do
+    enable_preview(@user)
+    @item.quotes.create!(
+      price: 3_900,
+      samples: [ { "platform" => "Xianyu", "title" => "Seiko SARB033", "price" => "3900.0", "observed_on" => Date.current.iso8601, "url" => "https://example.test/listing" } ],
+      observed_on: Date.current,
+      source: "estimated: Xianyu, Seiko SARB033, https://example.test/listing, #{Date.current.iso8601} (grade: B)"
+    )
+
+    get purchase_wishlist_item_url(@item)
+
+    assert_response :success
+    assert_select "body", text: /3,900/
+    assert_select "form[action=?]", purchase_wishlist_item_path(@item)
+  end
+
+  test "confirming a purchase creates the held item" do
+    enable_preview(@user)
+
+    assert_difference -> { Account.count } => 1, -> { OtherAsset.count } => 1 do
+      post purchase_wishlist_item_url(@item), params: {
+        purchase: { paid_amount: "4200", purchased_on: Date.current.iso8601 }
+      }
+    end
+
+    asset = OtherAsset.order(:created_at).last
+    account = asset.account
+    assert_redirected_to account_path(account)
+    assert_equal 4_200.to_d, account.opening_anchor_balance
+    assert_equal 0, account.balance
+    assert @item.reload.purchased?
+    assert_equal account, @item.purchased_account
+    assert_not @item.auto_quote_enabled?
+  end
+
+  test "confirming without an amount or quote is refused" do
+    enable_preview(@user)
+
+    assert_no_difference "Account.count" do
+      post purchase_wishlist_item_url(@item), params: { purchase: { paid_amount: "" } }
+    end
+
+    assert_redirected_to wishlist_item_path(@item)
+    assert_equal I18n.t("wishlist_items.purchase.errors.missing_purchase_price"), flash[:alert]
+    assert @item.reload.observing?
+  end
+
+  test "a guest cannot purchase" do
+    guest = family_guest
+    enable_preview(guest)
+    sign_in guest
+
+    get purchase_wishlist_item_url(@item)
+    assert_redirected_to accounts_path
+
+    assert_no_difference "Account.count" do
+      post purchase_wishlist_item_url(@item), params: { purchase: { paid_amount: "4200" } }
+    end
+    assert_redirected_to accounts_path
+  end
+
   test "a guest can read but cannot write" do
     guest = family_guest
     enable_preview(guest)
