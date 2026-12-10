@@ -35,6 +35,7 @@ class Ai::Generations::QuoteUsedPrice < Ai::Generation
               high: { type: %w[number null] },
               confidence: { type: %w[string null], enum: [ "low", "medium", "high", nil ] },
               reason: { type: %w[string null], description: "Why no price was suggested, or null" },
+              note: { type: %w[string null], description: "One or two short sentences describing the listings. Never a purchase instruction." },
               samples: {
                 type: "array",
                 items: {
@@ -51,7 +52,7 @@ class Ai::Generations::QuoteUsedPrice < Ai::Generation
                 }
               }
             },
-            required: %w[asset_id matched price currency low high confidence reason samples],
+            required: %w[asset_id matched price currency low high confidence reason note samples],
             additionalProperties: false
           }
         }

@@ -133,7 +133,34 @@
       </div>
       <p class="text-xs text-secondary mt-1"><%= t(".goal_hint") %></p>
     <% end %>
+
+    <% if @item.quote_failure_message.present? %>
+      <p class="text-sm text-destructive mt-2"><%= @item.quote_failure_message %></p>
+    <% end %>
   </section>
+
+  <% latest = @quotes.first %>
+  <% if latest&.conclusion.present? %>
+    <section>
+      <h2 class="text-sm font-medium text-primary mb-2"><%= t(".guidance_heading") %></h2>
+      <div class="rounded-xl bg-container shadow-border-xs p-4 space-y-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <%= render DS::Pill.new(label: wishlist_conclusion_label(latest), tone: wishlist_conclusion_tone(latest), marker: false, size: :md) %>
+          <p class="text-sm text-secondary tabular-nums">
+            <%= Money.new(latest.price, WishlistItem::CURRENCY).format %> · <%= format_date(latest.observed_on) %>
+          </p>
+        </div>
+        <ul class="space-y-1 text-sm text-primary">
+          <% wishlist_advice_lines(latest).each do |line| %>
+            <li><%= line %></li>
+          <% end %>
+        </ul>
+        <% if latest.explanation.present? %>
+          <p class="text-xs text-secondary"><%= t(".model_note", note: latest.explanation) %></p>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
 
   <section>
     <div class="flex items-center justify-between gap-2 mb-2">
@@ -160,8 +187,15 @@
         <% table.with_column(t(".quotes.confidence")) do |quote| %>
           <%= quote.confidence ? t(".confidence.#{quote.confidence}") : "—" %>
         <% end %>
+        <% table.with_column(t(".quotes.conclusion")) do |quote| %>
+          <% if quote.conclusion.present? %>
+            <%= render DS::Pill.new(label: wishlist_conclusion_label(quote), tone: wishlist_conclusion_tone(quote), marker: false) %>
+          <% else %>
+            <span class="text-secondary">—</span>
+          <% end %>
+        <% end %>
         <% table.with_column(t(".quotes.sampling_note")) do |quote| %>
-          <%= quote.sampling_note.presence || "—" %>
+          <%= quote.sampling_note.presence || quote.explanation.presence || "—" %>
         <% end %>
         <% table.with_column(t(".quotes.samples")) do |quote| %>
           <% Array(quote.samples).each do |sample| %>

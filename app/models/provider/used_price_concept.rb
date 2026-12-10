@@ -66,7 +66,7 @@ module Provider::UsedPriceConcept
       end
   end
 
-  Quote = Data.define(:price, :currency, :low, :high, :confidence, :matched, :reason, :samples) do
+  Quote = Data.define(:price, :currency, :low, :high, :confidence, :matched, :reason, :samples, :note) do
     def self.from_hash(hash)
       hash = hash.to_h.symbolize_keys
       samples = Array(hash[:samples]).filter_map { |sample| Sample.from_hash(sample) }.select(&:complete?)
@@ -78,7 +78,8 @@ module Provider::UsedPriceConcept
         confidence: hash[:confidence].to_s.presence,
         matched: hash[:matched] == true,
         reason: hash[:reason].to_s.strip.presence,
-        samples: samples
+        samples: samples,
+        note: hash[:note].to_s.strip.presence
       )
     end
 

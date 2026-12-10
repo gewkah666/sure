@@ -5,8 +5,13 @@ class OtherAsset::UsedPriceSync
   include Ai::Requester
   ai_feature :quote_used_price
 
-  def self.from_ai_job(window:, family_id:)
-    new(Family.find(family_id), window:)
+  # Wishlist lookups share the quote_used_price feature, prompt and schema; the
+  # run's `kind` sends them to their own requester.
+  def self.from_ai_job(window:, family_id:, kind: nil)
+    family = Family.find(family_id)
+    return WishlistItem::QuoteSync.new(family, window:) if kind.to_s == "wishlist"
+
+    new(family, window:)
   end
 
   def initialize(family, window: nil)

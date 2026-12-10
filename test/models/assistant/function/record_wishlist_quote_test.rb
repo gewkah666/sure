@@ -35,6 +35,19 @@ class Assistant::Function::RecordWishlistQuoteTest < ActiveSupport::TestCase
     assert_equal "Xianyu", quote.samples.first["platform"]
     assert_equal 4_200.to_d, quote.price
     assert_equal "Same model, excellent condition or better", quote.sampling_note
+    assert_equal "Same model, excellent condition or better", quote.explanation
+    assert_equal "waiting", quote.conclusion
+    assert_equal "waiting", result[:conclusion]
+  end
+
+  test "drops a sampling note that tells the reader to buy and keeps the program conclusion" do
+    result = @function.call(params(sampling_note: "建议立即购买"))
+
+    assert result[:success], result[:message]
+    quote = WishlistQuote.find(result[:quote_id])
+    assert_equal "waiting", quote.conclusion
+    assert_nil quote.sampling_note
+    assert_nil quote.explanation
   end
 
   test "refuses a quote with no complete listing" do
