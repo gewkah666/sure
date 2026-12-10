@@ -19,13 +19,13 @@
     <% unless account.linked? %>
       <%= form.money_field :balance,
             label: account.other_asset? ? t("accounts.purchase.current_value") : t(".balance"),
-            required: true,
+            required: !account.other_asset?,
             default_currency: Current.family.currency %>
     <% end %>
 
-    <% if account.new_record? && !account.linked? %>
+    <% if account.new_record? && !account.linked? && !account.other_asset? %>
       <%= form.date_field :opening_balance_date,
-          label: account.other_asset? ? t("other_assets.form.purchase_date") : t(".opening_balance_date_label"),
+          label: t(".opening_balance_date_label"),
           value: Time.zone.today - 2.years,
           required: true %>
     <% end %>

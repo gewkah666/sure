@@ -313,48 +313,73 @@ class Account < ApplicationRecord
       raw_initial_balance = attributes.dig(:accountable_attributes, :initial_balance)
       initial_balance = raw_initial_balance.to_d if raw_initial_balance.present?
 
+      # An Other Asset is "unvalued" (worth zero in net worth) until a real
+      # valuation arrives, so a blank current value means zero, not an error.
+      if account.other_asset? && account.balance.blank?
+        account.balance = 0
+        account.cash_balance = 0
+      end
+
       transaction do
         account.save!
 
-        # A loan's original principal was its balance on the day it was drawn
-        # down, so that is where its opening anchor belongs. The form always
-        # sends an opening balance date (defaulting to two years ago), so the
-        # server cannot tell a deliberate one from the default: the loan's
-        # start date wins. Loan validates start_date as on or before today, so
-        # the anchor never lands after the reconciliation below. Entry rejects
-        # a date on or before Entry.min_supported_date, so a loan started that
-        # long ago keeps the form's date; its schedule still uses start_date.
-        loan_start_date = account.accountable.start_date if initial_balance && account.loan?
-        opening_balance_date = loan_start_date if loan_start_date && loan_start_date > Entry.min_supported_date
-
         manager = Account::OpeningBalanceManager.new(account)
-        result = manager.set_opening_balance(
-          balance: initial_balance || account.balance,
-          date: opening_balance_date
-        )
-        raise result.error if result.error
 
-        # When the opening balance differs from the entered current balance
-        # (a loan created with its original principal), the opening anchor is
-        # the account's only entry — the initial sync would recalculate
-        # today's balance back to it, silently discarding what the user just
-        # typed. Anchor today's balance too so both survive.
-        #
-        # Only when the opening anchor is on an earlier day: the opening date
-        # is user-supplied and may be today, and a same-day reconciliation
-        # would be matched to the opening anchor by date and overwrite it.
-        # On its own date the opening balance wins.
-        if initial_balance && initial_balance != account.balance && manager.opening_date < Date.current
-          # An explicit reconciliation, not CurrentBalanceManager: for cash
-          # accounts its transaction-adjustment strategy computes a zero delta
-          # here (account.balance already holds the entered value) and would
-          # only rewrite the opening anchor, leaving today's balance unanchored
-          # for the first sync.
-          reconciliation = Account::ReconciliationManager.new(account).reconcile_balance(
-            balance: account.balance,
-            date: Date.current
+        if account.other_asset?
+          # The purchase price lives on the accountable as a historical record,
+          # not in the ledger. The account opens at zero and stays "unvalued"
+          # until a real valuation lands; the entered current value is that
+          # first explicit valuation, reconciled on today.
+          result = manager.set_opening_balance(balance: 0)
+          raise result.error if result.error
+
+          if account.balance.present? && account.balance.to_d.positive?
+            reconciliation = Account::ReconciliationManager.new(account).reconcile_balance(
+              balance: account.balance,
+              date: Date.current
+            )
+            raise reconciliation.error_message unless reconciliation.success?
+          end
+        else
+          # A loan's original principal was its balance on the day it was drawn
+          # down, so that is where its opening anchor belongs. The form always
+          # sends an opening balance date (defaulting to two years ago), so the
+          # server cannot tell a deliberate one from the default: the loan's
+          # start date wins. Loan validates start_date as on or before today, so
+          # the anchor never lands after the reconciliation below. Entry rejects
+          # a date on or before Entry.min_supported_date, so a loan started that
+          # long ago keeps the form's date; its schedule still uses start_date.
+          loan_start_date = account.accountable.start_date if initial_balance && account.loan?
+          opening_balance_date = loan_start_date if loan_start_date && loan_start_date > Entry.min_supported_date
+
+          result = manager.set_opening_balance(
+            balance: initial_balance || account.balance,
+            date: opening_balance_date
           )
-          raise reconciliation.error_message unless reconciliation.success?
+          raise result.error if result.error
+
+          # When the opening balance differs from the entered current balance
+          # (a loan created with its original principal), the opening anchor is
+          # the account's only entry — the initial sync would recalculate
+          # today's balance back to it, silently discarding what the user just
+          # typed. Anchor today's balance too so both survive.
+          #
+          # Only when the opening anchor is on an earlier day: the opening date
+          # is user-supplied and may be today, and a same-day reconciliation
+          # would be matched to the opening anchor by date and overwrite it.
+          # On its own date the opening balance wins.
+          if initial_balance && initial_balance != account.balance && manager.opening_date < Date.current
+            # An explicit reconciliation, not CurrentBalanceManager: for cash
+            # accounts its transaction-adjustment strategy computes a zero delta
+            # here (account.balance already holds the entered value) and would
+            # only rewrite the opening anchor, leaving today's balance unanchored
+            # for the first sync.
+            reconciliation = Account::ReconciliationManager.new(account).reconcile_balance(
+              balance: account.balance,
+              date: Date.current
+            )
+            raise reconciliation.error_message unless reconciliation.success?
+          end
         end
 
         account.auto_share_with_family! if account.family.share_all_by_default?
@@ -927,11 +952,18 @@ class Account < ApplicationRecord
   def display_purchase_date
     return nil unless display_purchase_price
 
-    if property? || vehicle? || other_asset?
+    if property? || vehicle?
       opening_anchor_date if has_opening_anchor?
     elsif accountable.respond_to?(:purchase_date)
       accountable.purchase_date
     end
+  end
+
+  # An Other Asset with no valuation yet has no current value to show: its
+  # balance is zero and it displays as "unvalued" rather than worth its
+  # purchase price.
+  def unvalued_other_asset?
+    other_asset? && accountable&.unvalued?
   end
 
   # Get short version of the subtype label

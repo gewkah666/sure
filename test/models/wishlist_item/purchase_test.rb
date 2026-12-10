@@ -26,9 +26,9 @@ class WishlistItem::PurchaseTest < ActiveSupport::TestCase
     asset = account.other_asset
 
     assert account.other_asset?
-    assert_equal 3_200.to_d, account.opening_anchor_balance
-    assert_equal 2.days.ago.to_date, account.opening_anchor_date
+    assert_equal 0, account.opening_anchor_balance
     assert_equal Money.new(3_200, "CNY"), asset.purchase_price
+    assert_equal 2.days.ago.to_date, asset.purchase_date
     assert_equal 0, account.balance
     assert_equal "watches", asset.subtype
     assert_equal "Seiko", asset.brand
@@ -76,7 +76,7 @@ class WishlistItem::PurchaseTest < ActiveSupport::TestCase
 
     assert result.success?, result.error
     account = result.account
-    assert_equal 2_800.to_d, account.opening_anchor_balance
+    assert_equal 2_800.to_d, account.other_asset.purchase_price.amount
     assert_includes account.notes, quote.observed_on.iso8601
     assert_includes account.notes, "2,800"
     assert_equal 0, account.balance

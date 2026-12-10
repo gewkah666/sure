@@ -8,7 +8,11 @@
   <% end %>
 
   <%= summary_card title: t("accounts.purchase.current_value") do %>
-    <%= format_money account.balance_money %>
+    <% if account.unvalued_other_asset? %>
+      <%= t("accounts.purchase.unvalued") %>
+    <% else %>
+      <%= format_money account.balance_money %>
+    <% end %>
   <% end %>
 
   <% if (trend = account.display_purchase_trend) %>

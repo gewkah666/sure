@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -1980,6 +1980,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_120000) do
     t.jsonb "locked_attributes", default: {}
     t.boolean "mainland_china", default: false, null: false
     t.string "model"
+    t.date "purchase_date"
+    t.decimal "purchase_price", precision: 19, scale: 4
     t.boolean "purchase_recorded", default: false, null: false
     t.string "serial_number"
     t.string "specs"

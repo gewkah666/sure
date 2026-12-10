@@ -20,8 +20,8 @@ class Assistant::Function::CreateOtherAssetTest < ActiveSupport::TestCase
     assert_equal "Apple", account.other_asset.brand
     assert_equal "A3104", account.other_asset.model
     assert_equal 0, account.balance, "the current value starts at zero"
-    assert_equal 6_000.to_d, account.opening_anchor_balance
-    assert_equal 1.year.ago.to_date, account.opening_anchor_date
+    assert_equal 6_000.to_d, account.other_asset.purchase_price.amount
+    assert_equal 1.year.ago.to_date, account.other_asset.purchase_date
     assert account.other_asset.purchase_recorded?
   end
 

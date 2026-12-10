@@ -1,10 +1,10 @@
 # Closes a wishlist item by creating the held Other Asset it became.
 #
 # The amount actually paid, or the latest wishlist quote when no amount is
-# given, becomes the new account's purchase price (its opening anchor). The
-# current value is not written from that figure: the account starts at zero and
-# later appraisals update it. No transaction, budget entry, or automatic
-# purchase is created.
+# given, becomes the new account's purchase price, a historical record on the
+# accountable. The current value is not written from that figure: the account
+# starts at zero and later appraisals update it. No transaction, budget entry,
+# or automatic purchase is created.
 class WishlistItem::Purchase
   Result = Data.define(:success?, :account, :error) do
     def self.success(account) = new(success?: true, account:, error: nil)
