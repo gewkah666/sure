@@ -40,7 +40,10 @@ module Assistant
     # External used-price assistants. The held-item write stays on
     # RecordValuation. Wishlist rows are not accounts and never become valuations.
     Function::GetWishlistItems,
-    Function::RecordWishlistQuote
+    Function::RecordWishlistQuote,
+    # Creates an Other Asset account. Preview-gated like the wishlist tools:
+    # it backs a write surface (used-price holdings) that is itself preview.
+    Function::CreateOtherAsset
   ].freeze
 
   # Guests may view family configuration (tags, categories, rules) but not
@@ -59,7 +62,8 @@ module Assistant
     Function::ApplyRule,
     Function::PreviewRule,
     Function::SuggestSecurityClassification,
-    Function::RecordWishlistQuote
+    Function::RecordWishlistQuote,
+    Function::CreateOtherAsset
   ].freeze
 
   # These declare an AI feature but must stay visible so callers get the
