@@ -3,7 +3,8 @@
   <p class="text-xs text-secondary truncate privacy-sensitive">
     <%= t("accounts.purchase.price_short") %>
     <%= format_money(price) %>
-    <% trend = Trend.new(current: account.balance_money, previous: price) %>
-    <span style="color: <%= trend.color %>"><%= format_money(trend.value) %></span>
+    <% if (trend = account.display_purchase_trend) %>
+      <span style="color: <%= trend.color %>"><%= format_money(trend.value) %></span>
+    <% end %>
   </p>
 <% end %>

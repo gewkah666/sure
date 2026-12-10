@@ -137,7 +137,7 @@ class Assistant::Function::RecordValuationTest < ActiveSupport::TestCase
     assert_equal 4_200.to_d, Entry.find(result[:entry_id]).amount
 
     account.reload
-    assert_equal 5_000.to_d, account.opening_anchor_balance
+    assert_equal 0, account.opening_anchor_balance
     assert_equal 5_000.to_d, account.accountable.purchase_price.amount
     assert_equal "Xianyu", account.accountable.valuation_samples.first["platform"]
     assert_nil account.accountable.valuation_last_synced_on
@@ -154,7 +154,8 @@ class Assistant::Function::RecordValuationTest < ActiveSupport::TestCase
     assert_not result[:success]
     assert_equal "missing_samples", result[:error]
     account.reload
-    assert_equal 5_000.to_d, account.opening_anchor_balance
+    assert_equal 0, account.opening_anchor_balance
+    assert_equal 5_000.to_d, account.accountable.purchase_price.amount
     assert_empty account.accountable.valuation_samples
   end
 
@@ -212,7 +213,7 @@ class Assistant::Function::RecordValuationTest < ActiveSupport::TestCase
 
     assert corrected[:success], corrected[:message]
     assert_equal Date.current, account.reload.accountable.valuation_last_synced_on
-    assert_equal 8_000.to_d, account.opening_anchor_balance
+    assert_equal 0, account.opening_anchor_balance
   end
 
   test "a CNY item outside mainland China still accepts a document citation" do

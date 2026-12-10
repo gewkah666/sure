@@ -398,8 +398,8 @@ class Api::V1::AccountsControllerTest < ActionDispatch::IntegrationTest
     assert_response :created
     account = Account.find(JSON.parse(response.body)["id"])
     assert_equal 0, account.balance
-    assert_equal 6_000.to_d, account.opening_anchor_balance
-    assert_equal 1.year.ago.to_date, account.opening_anchor_date
+    assert_equal 6_000.to_d, account.other_asset.purchase_price.amount
+    assert_equal 1.year.ago.to_date, account.other_asset.purchase_date
   end
 
   test "rejects create with a read-only key" do

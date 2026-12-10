@@ -27,6 +27,7 @@ en:
       current_value: Current value
       difference: Difference
       date: Purchase date
+      unvalued: Unvalued
       from_trades: Purchase price is the total cost of trades. Market updates do not change it.
       account_hint: Used only while this account has no trades. Later trades replace it, and it is not added to net worth.
       edit_account_details: Edit account details

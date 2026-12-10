@@ -13,15 +13,13 @@
                                     label: t("other_assets.form.purchase_price"),
                                     currency_value_override: account.currency,
                                     currency_source: "select[name='account[currency]']",
-                                    value: asset_form.object.initial_balance || (asset_form.object.purchase_price.amount if account.persisted? && asset_form.object.purchase_price),
+                                    value: asset_form.object.initial_balance || asset_form.object.purchase_price&.amount,
                                     hide_currency: true %>
-          <% if account.persisted? %>
-            <%= asset_form.hidden_field :initial_balance_shown,
-                                        value: asset_form.object.initial_balance_shown || asset_form.object.purchase_price&.amount %>
-            <%= asset_form.date_field :purchase_date,
-                                      label: t("other_assets.form.purchase_date"),
-                                      value: asset_form.object.purchase_date || (account.opening_anchor_date if asset_form.object.purchase_price) %>
-          <% end %>
+          <%= asset_form.hidden_field :initial_balance_shown,
+                                      value: asset_form.object.initial_balance_shown || asset_form.object.purchase_price&.amount %>
+          <%= asset_form.date_field :purchase_date,
+                                    label: t("other_assets.form.purchase_date"),
+                                    value: asset_form.object.purchase_date %>
         </div>
         <p class="text-xs text-secondary"><%= t("other_assets.form.purchase_price_hint") %></p>
       <% end %>

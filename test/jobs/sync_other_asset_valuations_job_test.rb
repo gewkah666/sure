@@ -112,7 +112,8 @@ class SyncOtherAssetValuationsJobTest < ActiveSupport::TestCase
     end
 
     assert_equal 8_000, account.reload.balance
-    assert_equal 5_000, account.opening_anchor_balance
+    assert_equal 0, account.opening_anchor_balance
+    assert_equal 5_000, asset.reload.purchase_price.amount
     assert_equal "not_configured", asset.reload.valuation_last_error
     assert_nil asset.valuation_last_synced_on
   end
@@ -142,7 +143,7 @@ class SyncOtherAssetValuationsJobTest < ActiveSupport::TestCase
     account.reload
     asset.reload
     assert_equal 4_200, account.balance
-    assert_equal 5_000, account.opening_anchor_balance
+    assert_equal 0, account.opening_anchor_balance
     assert_equal Money.new(5_000, "CNY"), asset.purchase_price
     assert_equal Date.current, asset.valuation_last_synced_on
     assert_nil asset.valuation_last_error
@@ -165,7 +166,7 @@ class SyncOtherAssetValuationsJobTest < ActiveSupport::TestCase
     account.reload
     asset.reload
     assert_equal 8_000, account.balance
-    assert_equal 5_000, account.opening_anchor_balance
+    assert_equal 0, account.opening_anchor_balance
     assert_nil asset.valuation_last_synced_on
     assert_equal "No listing for this model", asset.valuation_last_error
     assert_equal "No listing for this model", asset.valuation_failure_message

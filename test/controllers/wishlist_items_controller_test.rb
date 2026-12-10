@@ -187,7 +187,7 @@ class WishlistItemsControllerTest < ActionDispatch::IntegrationTest
     asset = OtherAsset.order(:created_at).last
     account = asset.account
     assert_redirected_to account_path(account)
-    assert_equal 4_200.to_d, account.opening_anchor_balance
+    assert_equal 4_200.to_d, asset.purchase_price.amount
     assert_equal 0, account.balance
     assert @item.reload.purchased?
     assert_equal account, @item.purchased_account

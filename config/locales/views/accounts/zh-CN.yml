@@ -13,6 +13,7 @@ zh-CN:
       current_value: 当前市值
       difference: 差额
       date: 买入日
+      unvalued: 未估值
       from_trades: 买入价是各笔成交成本的合计。行情更新不会改变这个合计。
       account_hint: 仅在还没有成交时使用。之后补上的成交以成交成本为准，买入价不会再计入净资产。
       edit_account_details: 编辑账户详情

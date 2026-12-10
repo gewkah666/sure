@@ -2,11 +2,11 @@
 
 # The single path the MCP tool and the API endpoint use to create an Other
 # Asset account, so neither writes its own account-creation logic. It mirrors
-# the web form: `family.accounts.create_and_sync` with the opening balance
-# date, followed by `lock_saved_attributes!`.
+# the web form: `family.accounts.create_and_sync` followed by
+# `lock_saved_attributes!`.
 #
 # The current market value always starts at zero; a purchase price, when
-# given, is recorded as the opening anchor at the purchase date, and the value
+# given, is recorded on the accountable as a historical record, and the value
 # is written later by `record_valuation` or the scheduled used-price job.
 class OtherAsset::Creator
   Result = Data.define(:ok, :account, :errors, :created) do
@@ -39,10 +39,7 @@ class OtherAsset::Creator
     end
 
     account = Account.transaction do
-      created = user.family.accounts.create_and_sync(
-        values[:account_attributes],
-        opening_balance_date: values[:opening_balance_date]
-      )
+      created = user.family.accounts.create_and_sync(values[:account_attributes])
       created.lock_saved_attributes!
       created
     end
@@ -114,6 +111,7 @@ class OtherAsset::Creator
         valuation_interval_days: valuation_interval_days
       }.compact
       accountable_attributes[:initial_balance] = purchase_price if purchase_price
+      accountable_attributes[:purchase_date] = purchase_date if purchase_date
 
       account_attributes = {
         name: name,
@@ -127,7 +125,6 @@ class OtherAsset::Creator
 
       values = {
         account_attributes: account_attributes,
-        opening_balance_date: (purchase_date || Date.current),
         external_id: external_id
       }
 

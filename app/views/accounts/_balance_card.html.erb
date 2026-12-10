@@ -12,7 +12,11 @@
     </div>
   </div>
   <div class="text-right">
-    <p class="font-medium text-primary whitespace-nowrap privacy-sensitive"><%= format_money(account.balance_money) %></p>
+    <% if account.unvalued_other_asset? %>
+      <p class="font-medium text-secondary whitespace-nowrap"><%= t("accounts.purchase.unvalued") %></p>
+    <% else %>
+      <p class="font-medium text-primary whitespace-nowrap privacy-sensitive"><%= format_money(account.balance_money) %></p>
+    <% end %>
     <%= render "accounts/purchase_line", account: account %>
   </div>
 <% end %>
