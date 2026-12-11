@@ -188,6 +188,7 @@ permissions enforced in the web UI.
 | `get_statement_coverage` | Month-by-month statement coverage for an account: `covered`, `missing`, `mismatched`, `ambiguous`, `duplicate`, `not_expected`, each with a reconciliation status |
 | `record_valuation` | Record an account's value on a date, with a required source citation. A mainland China CNY Other Asset used price also requires listing `samples`, is cited as estimated grade B, and is refused without a listing or while that item's scheduled job owns the value |
 | `get_wishlist_items` | Observing wishlist items for mainland China, in CNY. These are not accounts and are not part of net worth |
+| `create_wishlist_item` | Create an observing wishlist item for mainland China, in CNY. Requires a `name`, which deduplicates: another observing item in the family with the same name is returned as `duplicate: true`. Not an account, not part of net worth, and never written through `record_valuation` or `set_current_balance` |
 | `record_wishlist_quote` | Store a listing-backed CNY quote on an observing wishlist item, with the program-decided guidance conclusion and an optional sampling note. Does not call `set_current_balance` and does not create a valuation. Refuses a quote with no complete listing |
 | `get_valuations` | List recorded valuations newest first, including the citation stored in each entry's notes; the read pair for `record_valuation` |
 | `get_insights` | Read the proactive insights feed (spending anomalies, cash-flow warnings, subscription audits and more) without marking anything read |
@@ -200,7 +201,7 @@ permissions enforced in the web UI.
 | `record_bill_payment` | Record a partial payment against a bill's open occurrence, or settle it in full |
 | `suggest_security_classification` | Propose an asset class, sub-class, sector and region for held securities. Records a proposal for a person to approve and changes no security; securities classified by hand or locked are skipped. The app cannot list or approve proposals yet |
 
-A guest with preview features on can read observing wishlist items. Storing a quote is limited to an admin or member. The quote is not an account balance and does not create a valuation.
+A guest with preview features on can read observing wishlist items. Creating an item and storing a quote are limited to an admin or member. Neither changes an account balance nor creates a valuation.
 
 Because tool calls never pass through the Bills pages' controllers, the bills
 tools re-check the family's recurring-transactions feature gate (Settings →

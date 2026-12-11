@@ -140,9 +140,45 @@ class WishlistItem < ApplicationRecord
   end
 
   def display_name
-    [ brand, model ].compact_blank.join(" ").presence ||
+    name.presence ||
+      [ brand, model ].compact_blank.join(" ").presence ||
       OtherAsset.long_subtype_label_for(subtype) ||
       I18n.t("wishlist_items.index.untitled")
+  end
+
+  # The item structure the assistant tools report. `get_wishlist_items` and
+  # `create_wishlist_item` both use it so a created item serializes exactly
+  # like a listed one.
+  def assistant_payload
+    latest = latest_quote
+    {
+      id: id,
+      status: status,
+      name: name,
+      note: note,
+      source: source,
+      category: subtype,
+      brand: brand,
+      model: model,
+      specs: specs,
+      condition: condition,
+      serial_number: serial_number,
+      details: item_metadata || {},
+      target_price: target_price&.to_s("F"),
+      quote_count: quotes.size,
+      latest_quote: (assistant_quote_payload(latest) if latest)
+    }
+  end
+
+  def assistant_quote_payload(quote)
+    {
+      id: quote.id,
+      price: quote.price.to_s("F"),
+      currency: "CNY",
+      observed_on: quote.observed_on.iso8601,
+      confidence: quote.confidence,
+      source: quote.source
+    }
   end
 
   # How much more is needed to afford the item from the linked goal's current

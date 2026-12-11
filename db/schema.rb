@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -3329,6 +3329,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_130000) do
     t.uuid "replacement_account_id"
     t.uuid "goal_id"
     t.uuid "purchased_account_id"
+    t.string "name"
+    t.text "note"
+    t.string "source"
     t.index ["family_id", "status"], name: "index_wishlist_items_on_family_id_and_status"
     t.index ["family_id"], name: "index_wishlist_items_on_family_id"
     t.index ["goal_id"], name: "index_wishlist_items_on_goal_id"
