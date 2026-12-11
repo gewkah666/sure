@@ -17,9 +17,9 @@ class Assistant::Function::GetWishlistItems < Assistant::Function
         checkable second-hand listing. Do not call `record_valuation` or
         `set_current_balance` for these items.
 
-        Each item includes category, brand, model, specs, condition, and
-        details. A serial number, when present, identifies the item. Do not
-        put it into a public search or a citation.
+        Each item includes name, category, brand, model, specs, condition,
+        target price, and details. A serial number, when present, identifies
+        the item. Do not put it into a public search or a citation.
       INSTRUCTIONS
     end
   end
@@ -38,36 +38,7 @@ class Assistant::Function::GetWishlistItems < Assistant::Function
     {
       region: "CN",
       currency: "CNY",
-      items: items.map { |item| item_payload(item) }
+      items: items.map(&:assistant_payload)
     }
   end
-
-  private
-    def item_payload(item)
-      latest = item.latest_quote
-      {
-        id: item.id,
-        status: item.status,
-        category: item.subtype,
-        brand: item.brand,
-        model: item.model,
-        specs: item.specs,
-        condition: item.condition,
-        serial_number: item.serial_number,
-        details: item.item_metadata || {},
-        quote_count: item.quotes.size,
-        latest_quote: (quote_payload(latest) if latest)
-      }
-    end
-
-    def quote_payload(quote)
-      {
-        id: quote.id,
-        price: quote.price.to_s("F"),
-        currency: "CNY",
-        observed_on: quote.observed_on.iso8601,
-        confidence: quote.confidence,
-        source: quote.source
-      }
-    end
 end

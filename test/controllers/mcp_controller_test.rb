@@ -588,6 +588,7 @@ class McpControllerTest < ActionDispatch::IntegrationTest
       assert_includes tool_names, "get_rules"
       assert_includes tool_names, "get_wishlist_items"
       assert_not_includes tool_names, "record_wishlist_quote"
+      assert_not_includes tool_names, "create_wishlist_item"
       %w[create_rule update_rule apply_rule preview_rule].each do |name|
         assert_not_includes tool_names, name
       end
@@ -674,6 +675,31 @@ class McpControllerTest < ActionDispatch::IntegrationTest
 
       assert_response :ok
       assert_nil JSON.parse(response.body)["error"]
+    end
+  end
+
+  test "tools/call creates a wishlist item through the MCP envelope" do
+    @user.update!(preferences: (@user.preferences || {}).merge("preview_features_enabled" => true))
+
+    with_mcp_env do
+      assert_difference "WishlistItem.count", 1 do
+        post "/mcp", params: jsonrpc_request("tools/call", {
+          name: "create_wishlist_item",
+          arguments: { name: "iPhone 15 Pro 256GB", note: "Black", target_price: 6_000, subtype: "digital_electronics", brand: "Apple" }
+        }, id: 9).to_json, headers: mcp_headers(@token)
+      end
+
+      assert_response :ok
+      result = JSON.parse(response.body)["result"]
+      assert_not result["isError"]
+
+      inner = JSON.parse(result["content"][0]["text"])
+      assert inner["success"]
+      assert_equal false, inner["duplicate"]
+      assert_equal "CN", inner["region"]
+      assert_equal "CNY", inner["currency"]
+      assert_equal "iPhone 15 Pro 256GB", inner.dig("item", "name")
+      assert_equal "6000.0", inner.dig("item", "target_price")
     end
   end
 

@@ -173,10 +173,11 @@ A usable listing price is `estimated` grade B and includes at least one listing
 in `samples`. Grade C means the evidence is not enough. It is not a buy
 recommendation, and the write is refused. `get_accounts` returns an `item`
 object for an Other Asset. Wishlist reads and quotes use `get_wishlist_items`
-and `record_wishlist_quote`. A quote does not change an account balance and
-does not create a valuation. When that held item already has automatic
-used-price updates on, the scheduled job owns the value unless the user asked
-for a one-time correction.
+and `record_wishlist_quote`, and a new wishlist item is added with
+`create_wishlist_item`. A quote or a new wishlist item does not change an
+account balance and does not create a valuation. When that held item already
+has automatic used-price updates on, the scheduled job owns the value unless
+the user asked for a one-time correction.
 
 ### What the agent does not get to do
 

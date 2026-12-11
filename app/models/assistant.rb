@@ -41,6 +41,7 @@ module Assistant
     # RecordValuation. Wishlist rows are not accounts and never become valuations.
     Function::GetWishlistItems,
     Function::RecordWishlistQuote,
+    Function::CreateWishlistItem,
     # Creates an Other Asset account. Preview-gated like the wishlist tools:
     # it backs a write surface (used-price holdings) that is itself preview.
     Function::CreateOtherAsset
@@ -63,6 +64,7 @@ module Assistant
     Function::PreviewRule,
     Function::SuggestSecurityClassification,
     Function::RecordWishlistQuote,
+    Function::CreateWishlistItem,
     Function::CreateOtherAsset
   ].freeze
 
