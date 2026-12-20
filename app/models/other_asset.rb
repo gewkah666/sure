@@ -52,6 +52,10 @@ class OtherAsset < ApplicationRecord
   attribute :initial_balance, :decimal
   attribute :initial_balance_shown, :decimal
 
+  # Transient form flag for "value this item now" on create. Never persisted;
+  # the controller reads it to queue one forced lookup right after creation.
+  attribute :immediate_valuation, :boolean
+
   validates :subtype, inclusion: { in: SUBTYPES.keys }, allow_blank: true
   validates :condition, inclusion: { in: CONDITIONS }, allow_blank: true
   validates :valuation_provider, inclusion: { in: PROVIDERS }, allow_nil: true
@@ -287,7 +291,7 @@ class OtherAsset < ApplicationRecord
 
     def ignored_enrichable_attributes
       super + %w[
-        initial_balance initial_balance_shown purchase_price purchase_date
+        initial_balance initial_balance_shown immediate_valuation purchase_price purchase_date
         valuation_last_synced_on valuation_last_error valuation_confidence
         valuation_price_low valuation_price_high valuation_samples
       ]
