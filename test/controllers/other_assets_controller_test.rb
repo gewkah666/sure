@@ -185,4 +185,26 @@ class OtherAssetsControllerTest < ActionDispatch::IntegrationTest
     assert_match I18n.t("accounts.purchase.difference"), response.body
     assert_match I18n.t("accounts.purchase.price"), response.body
   end
+
+  test "overview hides the purchase price block until a price is recorded" do
+    account = @user.family.accounts.create_and_sync(
+      { name: "Unpriced camera", balance: 0, currency: "USD", accountable_type: "OtherAsset",
+        accountable_attributes: { subtype: "cameras_lenses", brand: "Sony" } },
+      skip_initial_sync: true
+    )
+
+    get account_url(account, tab: "overview")
+
+    assert_response :success
+    assert_no_match I18n.t("accounts.purchase.price"), response.body
+    assert_no_match I18n.t("accounts.purchase.date"), response.body
+
+    account.other_asset.update!(initial_balance: 1200, purchase_date: 1.month.ago.to_date)
+
+    get account_url(account, tab: "overview")
+
+    assert_response :success
+    assert_match I18n.t("accounts.purchase.price"), response.body
+    assert_match I18n.t("accounts.purchase.date"), response.body
+  end
 end
