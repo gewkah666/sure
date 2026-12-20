@@ -29,6 +29,7 @@ zh-CN:
       mainland_china: 这件物品在中国大陆
       auto_valuation_enabled: 按间隔查询二手价
       valuation_interval: 查询间隔（天）
+      immediate_valuation: 创建后立即估价
       metadata_heading: 品类扩展信息
     kinds:
       physical: 实体物品
@@ -138,3 +139,5 @@ zh-CN:
     refresh_valuation:
       queued: 已开始查询二手价。完成后会更新当前市值。
       not_enabled: 请先为这件物品开启自动估价。
+    create:
+      immediate_valuation_queued: 已开始查询二手价。完成后会更新当前市值。

@@ -56,6 +56,72 @@ class OtherAssetsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 4200, account.balance
   end
 
+  test "new form offers immediate valuation when preview features are on" do
+    @user.update!(preferences: (@user.preferences || {}).merge("preview_features_enabled" => true))
+
+    get new_other_asset_url
+
+    assert_response :success
+    assert_select "input[name=?]", "account[accountable_attributes][immediate_valuation]"
+  end
+
+  test "new form hides immediate valuation until preview features are on" do
+    get new_other_asset_url
+
+    assert_response :success
+    assert_select "input[name=?]", "account[accountable_attributes][immediate_valuation]", count: 0
+  end
+
+  test "create enqueues a forced lookup when immediate valuation is ticked" do
+    @user.update!(preferences: (@user.preferences || {}).merge("preview_features_enabled" => true))
+
+    post other_assets_url, params: {
+      account: {
+        name: "Used camera",
+        balance: 4200,
+        currency: "CNY",
+        accountable_type: "OtherAsset",
+        accountable_attributes: {
+          subtype: "cameras_lenses",
+          brand: "Sony",
+          auto_valuation_enabled: true,
+          mainland_china: true,
+          valuation_provider: "deepseek",
+          immediate_valuation: true
+        }
+      }
+    }
+
+    account = Account.order(:created_at).last
+    assert_redirected_to account
+    assert_enqueued_with(job: SyncOtherAssetValuationsJob, args: [ { other_asset_id: account.other_asset.id, force: true } ])
+    assert_includes flash[:notice], I18n.t("other_assets.create.immediate_valuation_queued")
+  end
+
+  test "create skips immediate valuation when the item is not eligible" do
+    @user.update!(preferences: (@user.preferences || {}).merge("preview_features_enabled" => true))
+
+    assert_no_enqueued_jobs only: SyncOtherAssetValuationsJob do
+      post other_assets_url, params: {
+        account: {
+          name: "Used camera",
+          balance: 4200,
+          currency: "CNY",
+          accountable_type: "OtherAsset",
+          accountable_attributes: {
+            subtype: "cameras_lenses",
+            brand: "Sony",
+            immediate_valuation: true
+          }
+        }
+      }
+    end
+
+    account = Account.order(:created_at).last
+    assert_redirected_to account
+    assert_not account.other_asset.eligible_for_used_price?
+  end
+
   test "update changes category without adding an accountable type" do
     patch other_asset_url(@account), params: {
       account: {

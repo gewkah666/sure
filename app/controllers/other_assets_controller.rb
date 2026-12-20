@@ -11,8 +11,26 @@ class OtherAssetsController < ApplicationController
     :id, :subtype, :brand, :model, :specs, :condition, :serial_number,
     :initial_balance, :initial_balance_shown, :purchase_date,
     :auto_valuation_enabled, :mainland_china, :valuation_provider, :valuation_interval_days,
+    :immediate_valuation,
     { item_metadata: {} }
   )
+
+  # Queues one forced used-price lookup right after creation when the form's
+  # "value this item now" box was ticked. The lookup is asynchronous, so a
+  # failure never blocks or rolls back the creation; it lands in
+  # `valuation_last_error` and shows on the account's overview tab.
+  def create
+    immediate = ActiveModel::Type::Boolean.new.cast(params.dig(:account, :accountable_attributes, :immediate_valuation))
+    super
+
+    return unless immediate && @account&.persisted?
+
+    asset = @account.other_asset
+    return unless asset&.eligible_for_used_price?
+
+    SyncOtherAssetValuationsJob.perform_later(other_asset_id: asset.id, force: true)
+    flash[:notice] = [ flash[:notice], t(".immediate_valuation_queued") ].compact
+  end
 
   def refresh_valuation
     asset = @account.other_asset

@@ -29,6 +29,7 @@ en:
       mainland_china: This item is in mainland China
       auto_valuation_enabled: Look up the used price on a schedule
       valuation_interval: Days between lookups
+      immediate_valuation: Value this item now
       metadata_heading: Category details
     kinds:
       physical: Physical items
@@ -138,3 +139,5 @@ en:
     refresh_valuation:
       queued: The used-price lookup has started. The new value will appear when it finishes.
       not_enabled: Turn on automatic pricing for this item before refreshing it.
+    create:
+      immediate_valuation_queued: The used-price lookup has started. The new value will appear when it finishes.
