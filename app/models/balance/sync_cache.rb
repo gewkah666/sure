@@ -3,9 +3,10 @@ class Balance::SyncCache
   #
   # `report_missing_rates: false` is for read paths. A page render must not
   # write diagnostics for data the next sync will inspect anyway.
-  def initialize(account, start_date: nil, report_missing_rates: true)
+  def initialize(account, start_date: nil, end_date: nil, report_missing_rates: true)
     @account = account
     @start_date = start_date
+    @end_date = end_date
     @report_missing_rates = report_missing_rates
     @unconvertible_entry_count = 0
     @unconvertible_holding_count = 0
@@ -126,6 +127,8 @@ class Balance::SyncCache
       # entirely -- they must not affect the account's current balance until
       # their date arrives. A daily sync naturally picks them up once "today"
       # reaches their date (see Entry#scheduled?).
+      # end_date, when the forward calculator passes one, is the next calendar
+      # day: a valuation recorded on a clock a day ahead of this process.
       @converted_entries ||= begin
         missing_rate_pairs = []
 
@@ -171,7 +174,7 @@ class Balance::SyncCache
     end
 
     def entries_scope
-      scope = account.entries.excluding_pending.excluding_split_parents.where(date: ..Date.current).includes(:entryable).order(:date)
+      scope = account.entries.excluding_pending.excluding_split_parents.where(date: ..(@end_date || Date.current)).includes(:entryable).order(:date)
       @start_date ? scope.where(date: @start_date..) : scope
     end
 

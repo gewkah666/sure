@@ -14,6 +14,27 @@ class Balance::ForwardCalculator < Balance::BaseCalculator
     @window_start_date.present? && @fell_back == false
   end
 
+  # Last day this run may materialize. Today, unless a valuation is dated
+  # the next calendar day.
+  #
+  # That next day is "today" on a clock ahead of this one: the family's
+  # zone, or the browser that picked the date, while this process is still
+  # on the previous date. Dropping it makes the sync materialize only the
+  # previous day at zero and delete the anchor row (a same-day opening
+  # anchor or a valuation recorded with it). A valuation further out is
+  # still in the future and stays out. The materializer reads the same
+  # bound when it chooses the account's current balance.
+  def horizon_date
+    return @horizon_date if defined?(@horizon_date)
+
+    next_day = Date.current.next_day
+    @horizon_date = if account.entries.where(entryable_type: "Valuation", date: next_day).exists?
+      next_day
+    else
+      Date.current
+    end
+  end
+
   def calculate
     Rails.logger.tagged("Balance::ForwardCalculator") do
       start_cash_balance, start_non_cash_balance = resolve_starting_balances
@@ -145,7 +166,11 @@ class Balance::ForwardCalculator < Balance::BaseCalculator
     end
 
     def sync_cache
-      @sync_cache ||= Balance::SyncCache.new(account, start_date: (@window_start_date if incremental?))
+      kwargs = { start_date: (@window_start_date if incremental?) }
+      # Only when the horizon is past today. Passing it unconditionally would
+      # change the cache key the incremental tests pin to start_date alone.
+      kwargs[:end_date] = horizon_date if horizon_date > Date.current
+      @sync_cache ||= Balance::SyncCache.new(account, **kwargs)
     end
 
     def calc_start_date
@@ -157,7 +182,9 @@ class Balance::ForwardCalculator < Balance::BaseCalculator
       # otherwise their flows would materialize a balance dated in the future,
       # and Balance::Materializer#update_account_info would surface that as the
       # account's *current* balance. See Entry#scheduled? and Balance::SyncCache.
-      [ account.entries.excluding_pending.where(date: ..Date.current).maximum(:date), account.holdings.maximum(:date) ].compact.max || Date.current
+      # horizon_date, not Date.current: a valuation on the next calendar day
+      # is included, and entries past that day are not.
+      [ account.entries.excluding_pending.where(date: ..horizon_date).maximum(:date), account.holdings.maximum(:date) ].compact.max || horizon_date
     end
 
     # Negative entries amount on an "asset" account means, "account value has increased"

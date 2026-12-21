@@ -182,9 +182,12 @@ class Balance::Materializer
       # but if a scheduled (future-dated) row ever survives (e.g. a race
       # between overlapping incremental syncs), account.balance must never
       # surface it as the *current* balance. See Entry#scheduled?.
+      # horizon_date reaches a valuation on the next calendar day, which is
+      # "today" when the clock that recorded it is a day ahead of this one.
+      # Rows past that day stay ignored.
       current_balance = account.balances
         .where(currency: account.currency)
-        .where(date: ..Date.current)
+        .where(date: ..calculator.horizon_date)
         .order(date: :desc)
         .first
 
